@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="TFlow">
+  <title>TFlow</title>
+  <!-- 三个节点由折线串起来：实心起点 → 折角当前节点 → 空心终点（待办） -->
+  <path d="M9 27 L20 11 L31 27" fill="none" stroke="#1677ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9" cy="27" r="3.6" fill="#1677ff"/>
+  <circle cx="20" cy="11" r="3.6" fill="#1677ff"/>
+  <circle cx="31" cy="27" r="3.6" fill="none" stroke="#1677ff" stroke-width="2.4"/>
+</svg>

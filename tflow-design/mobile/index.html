@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TFlow Mobile · 移动端设计规范</title>
+    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="stylesheet" href="assets/tokens.css" />
+    <link rel="stylesheet" href="assets/app.css" />
+    <style>
+      /* ==================== 文档页布局（桌面宽度） ==================== */
+      body {
+        background: #fbfcfe;
+      }
+
+      .doc {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px 96px;
+      }
+
+      /* ---------- 顶部 ---------- */
+      .doc-hero {
+        padding: 64px 0 40px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .doc-hero__brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .doc-hero__brand img {
+        width: 40px;
+        height: 40px;
+      }
+
+      .doc-hero__brand span {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+      }
+
+      .doc-hero h1 {
+        margin: 0;
+        font-size: 40px;
+        line-height: 1.15;
+        letter-spacing: -1.4px;
+        font-weight: 700;
+      }
+
+      .doc-hero p {
+        margin: 14px 0 0;
+        max-width: 640px;
+        font-size: 15px;
+        line-height: 1.75;
+        color: var(--text-2);
+      }
+
+      .doc-meta {
+        display: flex;
+        gap: 28px;
+        margin-top: 28px;
+        font-size: 13px;
+        color: var(--text-3);
+        flex-wrap: wrap;
+      }
+
+      .doc-meta b {
+        color: var(--text-1);
+        font-weight: 600;
+      }
+
+      /* ---------- 章节 ---------- */
+      .sec {
+        padding: 52px 0 8px;
+      }
+
+      .sec__head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .sec__no {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--brand-500);
+        letter-spacing: 1px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sec__title {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+      }
+
+      .sec__desc {
+        margin: 0 0 28px;
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--text-2);
+        max-width: 720px;
+      }
+
+      /* ---------- 设计原则 ---------- */
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .principle {
+        padding: 22px;
+        border-radius: var(--r-md);
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+      }
+
+      .principle__no {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--brand-500);
+        margin-bottom: 10px;
+      }
+
+      .principle__title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        letter-spacing: -0.3px;
+      }
+
+      .principle__desc {
+        font-size: 13px;
+        line-height: 1.75;
+        color: var(--text-2);
+      }
+
+      /* ---------- 色板 ---------- */
+      .palette {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
+      }
+
+      .swatch {
+        border-radius: var(--r-md);
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--bg-card);
+      }
+
+      .swatch__color {
+        height: 64px;
+      }
+
+      .swatch__info {
+        padding: 10px 12px;
+      }
+
+      .swatch__name {
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .swatch__hex {
+        font-size: 11px;
+        color: var(--text-3);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        margin-top: 2px;
+        text-transform: uppercase;
+      }
+
+      .swatch__use {
+        font-size: 11px;
+        color: var(--text-3);
+        margin-top: 6px;
+        line-height: 1.5;
+      }
+
+      /* ---------- 字阶 ---------- */
+      .type-row {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .type-row:last-child {
+        border-bottom: 0;
+      }
+
+      .type-row__meta {
+        flex: 0 0 132px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        line-height: 1.6;
+      }
+
+      .type-row__sample {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      /* ---------- 布局令牌 ---------- */
+      .token-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .token-card {
+        padding: 16px;
+        border-radius: var(--r-md);
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+      }
+
+      .token-card__label {
+        font-size: 11px;
+        color: var(--text-3);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        margin-bottom: 12px;
+      }
+
+      .radius-demo {
+        height: 46px;
+        background: var(--brand-50);
+        border: 1px solid var(--brand-200);
+      }
+
+      .shadow-demo {
+        height: 46px;
+        border-radius: var(--r-sm);
+        background: var(--bg-card);
+      }
+
+      /* ---------- 组件展示 ---------- */
+      .comp-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .comp {
+        padding: 20px;
+        border-radius: var(--r-md);
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+      }
+
+      .comp__label {
+        font-size: 11px;
+        color: var(--text-3);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        margin-bottom: 16px;
+      }
+
+      .comp__row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      /* 组件示例里的按钮不要拉满 */
+      .comp .btn {
+        flex: 0 0 auto;
+      }
+
+      /* ---------- 页面预览 ---------- */
+      .frames {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        gap: 32px 24px;
+      }
+
+      .frame {
+        cursor: zoom-in;
+      }
+
+      .frame__label {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .frame__no {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--brand-500);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .frame__name {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .frame__desc {
+        font-size: 11px;
+        color: var(--text-3);
+        margin-left: auto;
+      }
+
+      .frame__viewport {
+        width: 100%;
+        aspect-ratio: 390 / 844;
+        border-radius: 22px;
+        overflow: hidden;
+        background: var(--bg-page);
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 10px 30px rgba(15, 23, 42, 0.09);
+        position: relative;
+        transition:
+          transform 0.22s,
+          box-shadow 0.22s;
+      }
+
+      .frame:hover .frame__viewport {
+        transform: translateY(-4px);
+        box-shadow:
+          0 0 0 1px var(--brand-200),
+          0 18px 40px rgba(15, 23, 42, 0.14);
+      }
+
+      .frame__viewport iframe {
+        width: 390px;
+        height: 844px;
+        border: 0;
+        transform-origin: top left;
+        pointer-events: none;
+        display: block;
+      }
+
+      /* 放大视图 */
+      .zoom {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        padding: 24px;
+      }
+
+      .zoom.is-open {
+        display: flex;
+      }
+
+      .zoom__inner {
+        position: relative;
+      }
+
+      .zoom__phone {
+        width: 390px;
+        height: 844px;
+        max-height: calc(100vh - 48px);
+        border-radius: 34px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      }
+
+      .zoom__phone iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+
+      .zoom__close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--text-1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-2);
+        cursor: pointer;
+      }
+
+      .zoom__bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 14px;
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .zoom__bar a {
+        color: #fff;
+        opacity: 0.75;
+        font-size: 12px;
+        text-decoration: underline;
+      }
+
+      /* ---------- 范围表格 ---------- */
+      .scope {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        overflow: hidden;
+      }
+
+      .scope th {
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--text-3);
+        padding: 12px 16px;
+        background: var(--bg-soft);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .scope td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        line-height: 1.6;
+      }
+
+      .scope tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .scope code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        background: var(--bg-fill);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      @media (max-width: 900px) {
+        .doc {
+          padding: 0 20px 64px;
+        }
+        .doc-hero h1 {
+          font-size: 30px;
+        }
+        .principles,
+        .comp-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="doc">
+      <!-- ==================== Hero ==================== -->
+      <header class="doc-hero">
+        <div class="doc-hero__brand">
+          <img src="assets/logo.svg" alt="" />
+          <span>TFlow Mobile</span>
+        </div>
+        <h1>移动端界面设计规范</h1>
+        <p>
+          面向「发起」与「审批」两条主线的移动端方案。设计上不做 PC 端的等比压缩，
+          而是按手机上真正高频的场景重新组织：一眼看清在等我做什么、还剩多久、点两下就能处理完。
+        </p>
+        <div class="doc-meta">
+          <span>版本 <b>v1.0</b></span>
+          <span>画板 <b>390 × 844</b>（iPhone 15 逻辑分辨率）</span>
+          <span>页面 <b>9 个</b></span>
+          <span>主色 <b>#1677ff</b></span>
+          <span>最后更新 <b>2026-12-01</b></span>
+        </div>
+      </header>
+
+      <!-- ==================== 01 设计原则 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">01</span>
+          <h2 class="sec__title">三条设计原则</h2>
+        </div>
+        <p class="sec__desc">
+          移动端的使用场景是「在会议室门口、在通勤路上、被叫去签字的前一分钟」。
+          所有决策都围绕这一点：把判断成本压到最低。
+        </p>
+        <div class="principles">
+          <div class="principle">
+            <div class="principle__no">原则 01</div>
+            <div class="principle__title">状态先于内容</div>
+            <div class="principle__desc">
+              每条流程在一屏内必须回答三个问题：走到哪一步了、要不要我处理、还剩多少时间。
+              所以列表项把「节点」「状态」「时限」放在标题同一视觉层级，而不是藏进详情页。
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle__no">原则 02</div>
+            <div class="principle__title">拇指优先</div>
+            <div class="principle__desc">
+              主操作固定在底部操作栏，触控目标不小于 44 × 44。用左右手都能碰到，
+              同时把「通过」放在右侧加宽（占比 1.6），因为它是 90% 情况下要点的那个。
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle__no">原则 03</div>
+            <div class="principle__title">降噪不降信息</div>
+            <div class="principle__desc">
+              移动端只砍「操作入口」，不砍「决策依据」。表单字段、附件、历史意见、
+              审批路径全部保留 —— 少看一条意见就可能批错一笔钱。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 色彩 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">02</span>
+          <h2 class="sec__title">色彩</h2>
+        </div>
+        <p class="sec__desc">
+          主色沿用 PC 端的 <code>#1677ff</code>，保证两端一致。语义色只用于流程状态与提示，
+          不做装饰 —— 一个页面里最多出现两种语义色。
+        </p>
+
+        <h3 style="font-size: 13px; color: var(--text-3); font-weight: 600; margin: 0 0 12px">
+          品牌色
+        </h3>
+        <div class="palette" style="margin-bottom: 24px">
+          <div class="swatch">
+            <div class="swatch__color" style="background: #eef4ff"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">brand-50</div>
+              <div class="swatch__hex">#EEF4FF</div>
+              <div class="swatch__use">选中态底色、图标底、浅色强调区</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #1677ff"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">brand-500 · 主色</div>
+              <div class="swatch__hex">#1677FF</div>
+              <div class="swatch__use">主按钮、选中 Tab、链接、当前节点</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #0958d9"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">brand-600</div>
+              <div class="swatch__hex">#0958D9</div>
+              <div class="swatch__use">按钮按下态、浅底上的文字</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 13px; color: var(--text-3); font-weight: 600; margin: 0 0 12px">
+          语义色
+        </h3>
+        <div class="palette">
+          <div class="swatch">
+            <div class="swatch__color" style="background: #16a34a"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">success</div>
+              <div class="swatch__hex">#16A34A</div>
+              <div class="swatch__use">已通过、已完成节点、签收成功</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #d97706"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">warning</div>
+              <div class="swatch__hex">#D97706</div>
+              <div class="swatch__use">待处理、即将超时、本人自审</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #e5484d"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">danger</div>
+              <div class="swatch__hex">#E5484D</div>
+              <div class="swatch__use">已驳回、超时、未读红点、退出登录</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #0f172a"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">text-1</div>
+              <div class="swatch__hex">#0F172A</div>
+              <div class="swatch__use">标题、正文、金额</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #8a99ab"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">text-3</div>
+              <div class="swatch__hex">#8A99AB</div>
+              <div class="swatch__use">时间戳、辅助说明、占位符</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__color" style="background: #f4f6f9"></div>
+            <div class="swatch__info">
+              <div class="swatch__name">bg-page</div>
+              <div class="swatch__hex">#F4F6F9</div>
+              <div class="swatch__use">页面底色，让白卡浮起来</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 03 字体 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">03</span>
+          <h2 class="sec__title">字阶</h2>
+        </div>
+        <p class="sec__desc">
+          系统字体（iOS 用 PingFang SC，Android 回落思源 / 微软雅黑），不引入 Web 字体 ——
+          省掉一次字体请求，也避免中英文混排时的基线跳动。行高统一 1.5，标题 1.3。
+        </p>
+        <div>
+          <div class="type-row">
+            <div class="type-row__meta">30px / 700<br />--fs-3xl</div>
+            <div class="type-row__sample" style="font-size: 30px; font-weight: 700; letter-spacing: -1px">
+              128,000
+            </div>
+            <div class="type-row__meta" style="text-align: right">工作台大数字</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">19px / 600<br />大标题</div>
+            <div class="type-row__sample" style="font-size: 19px; font-weight: 600; letter-spacing: -0.3px">
+              采购申请 · 服务器扩容
+            </div>
+            <div class="type-row__meta" style="text-align: right">页面主标题</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">17px / 600<br />--fs-lg</div>
+            <div class="type-row__sample" style="font-size: 17px; font-weight: 600">审批详情</div>
+            <div class="type-row__meta" style="text-align: right">导航栏标题</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">15px / 500<br />--fs-md</div>
+            <div class="type-row__sample" style="font-size: 15px; font-weight: 500">
+              用章申请 · 销售合同盖章
+            </div>
+            <div class="type-row__meta" style="text-align: right">列表主标题</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">14px / 400<br />--fs-base</div>
+            <div class="type-row__sample" style="font-size: 14px">
+              华东生产环境集群 CPU 近 7 日均值 87%
+            </div>
+            <div class="type-row__meta" style="text-align: right">正文</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">13px / 400<br />--fs-sm</div>
+            <div class="type-row__sample" style="font-size: 13px; color: var(--text-2)">
+              部门经理审批 · 张伟 发起
+            </div>
+            <div class="type-row__meta" style="text-align: right">副标题</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">12px / 400<br />--fs-xs</div>
+            <div class="type-row__sample" style="font-size: 12px; color: var(--text-3)">
+              12-01 10:24 · 3 个附件 · 平均 2 天
+            </div>
+            <div class="type-row__meta" style="text-align: right">辅助信息</div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">11px / 500<br />--fs-cap</div>
+            <div class="type-row__sample" style="font-size: 11px; font-weight: 500; color: var(--text-3)">
+              PO-2026-1201-0042
+            </div>
+            <div class="type-row__meta" style="text-align: right">标签、单号</div>
+          </div>
+        </div>
+        <div class="banner banner--info" style="margin-top: 16px">
+          <i data-icon="check" data-size="14"></i>
+          <span>
+            所有数字（金额、数量、时间、单号）使用 <code>font-variant-numeric: tabular-nums</code>，
+            保证列表纵向对齐时不抖动。
+          </span>
+        </div>
+      </section>
+
+      <!-- ==================== 04 布局 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">04</span>
+          <h2 class="sec__title">间距、圆角与阴影</h2>
+        </div>
+        <p class="sec__desc">
+          间距全部取 4 的倍数。页面左右留白固定 16，卡片内留白 16，卡片之间 12。
+          圆角只用三档，避免同一个页面出现 6 种圆角。
+        </p>
+        <div class="token-grid">
+          <div class="token-card">
+            <div class="token-card__label">--r-sm · 8px</div>
+            <div class="radius-demo" style="border-radius: 8px"></div>
+            <div class="fs-cap text-3 mt-8">按钮、输入框、标签</div>
+          </div>
+          <div class="token-card">
+            <div class="token-card__label">--r-md · 12px</div>
+            <div class="radius-demo" style="border-radius: 12px"></div>
+            <div class="fs-cap text-3 mt-8">卡片、列表容器</div>
+          </div>
+          <div class="token-card">
+            <div class="token-card__label">--r-lg · 16px</div>
+            <div class="radius-demo" style="border-radius: 16px"></div>
+            <div class="fs-cap text-3 mt-8">工作台概览卡</div>
+          </div>
+          <div class="token-card">
+            <div class="token-card__label">--r-pill · 999px</div>
+            <div class="radius-demo" style="border-radius: 999px"></div>
+            <div class="fs-cap text-3 mt-8">筛选项、搜索框、状态胶囊</div>
+          </div>
+          <div class="token-card">
+            <div class="token-card__label">--shadow-1</div>
+            <div class="shadow-demo" style="box-shadow: var(--shadow-1)"></div>
+            <div class="fs-cap text-3 mt-8">卡片默认层级</div>
+          </div>
+          <div class="token-card">
+            <div class="token-card__label">--shadow-up</div>
+            <div class="shadow-demo" style="box-shadow: var(--shadow-up)"></div>
+            <div class="fs-cap text-3 mt-8">底部操作栏浮起</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 05 组件 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">05</span>
+          <h2 class="sec__title">组件</h2>
+        </div>
+        <p class="sec__desc">
+          组件数量刻意控制得很少 —— 移动端页面不超过 9 个，与其做一套庞大的组件库，
+          不如把 12 个组件打磨到位。
+        </p>
+        <div class="comp-grid">
+          <div class="comp">
+            <div class="comp__label">Button / 按钮</div>
+            <div class="comp__row" style="margin-bottom: 12px">
+              <button class="btn btn--primary">通过</button>
+              <button class="btn btn--ghost">拒绝</button>
+              <button class="btn btn--soft">转办</button>
+            </div>
+            <div class="comp__row">
+              <button class="btn btn--danger btn--sm">确认拒绝</button>
+              <button class="btn btn--primary btn--sm">签收</button>
+              <button class="btn btn--text">存草稿</button>
+              <button class="btn btn--primary is-disabled">已提交</button>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">Tag / 状态标签</div>
+            <div class="comp__row" style="margin-bottom: 12px">
+              <span class="tag tag--dot tag--warning">待处理</span>
+              <span class="tag tag--dot tag--info">进行中</span>
+              <span class="tag tag--dot tag--success">已通过</span>
+              <span class="tag tag--dot tag--danger">已驳回</span>
+              <span class="tag tag--neutral">抄送我</span>
+            </div>
+            <div class="comp__row">
+              <span class="tag tag--info">本人自审</span>
+              <span class="tag tag--danger">剩余 2 小时</span>
+              <span class="tag tag--warning">即将超时</span>
+            </div>
+          </div>
+
+          <div class="comp" style="padding: 0; overflow: hidden">
+            <div class="comp__label" style="margin: 20px 20px 0">Cell / 列表项</div>
+            <div style="padding-bottom: 8px">
+              <div class="cell">
+                <span class="cell__avatar" style="width: 36px; height: 36px">采</span>
+                <span class="cell__main">
+                  <span class="cell__title">采购申请 · 服务器扩容</span>
+                  <span class="cell__desc">部门经理审批 · 张伟 发起</span>
+                </span>
+                <span class="cell__tail"><span>10:24</span></span>
+              </div>
+              <div class="cell">
+                <span class="cell__avatar cell__avatar--gray" style="width: 36px; height: 36px">
+                  <i data-icon="more" data-size="16"></i>
+                </span>
+                <span class="cell__main">
+                  <span class="cell__title">纯右侧箭头</span>
+                  <span class="cell__desc">用于二级菜单 / 设置项</span>
+                </span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">Segmented / 分段控件</div>
+            <div class="segmented" style="margin-bottom: 16px">
+              <div class="segmented__item is-active">待我处理<span class="count">12</span></div>
+              <div class="segmented__item">我发起的<span class="count">8</span></div>
+              <div class="segmented__item">待认领<span class="count">2</span></div>
+            </div>
+            <div class="comp__label">Chip / 筛选</div>
+            <div class="comp__row">
+              <span class="chip is-active">全部</span>
+              <span class="chip">采购</span>
+              <span class="chip">财务</span>
+            </div>
+          </div>
+
+          <div class="comp" style="grid-column: span 2">
+            <div class="comp__label">Form / 表单（上标签，下输入）</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px">
+              <div>
+                <div class="field__label"><span class="req">*</span>申请事由</div>
+                <input class="input" placeholder="说明申请背景与用途" />
+                <div class="field__hint">必填项左侧标红星，错误提示在下方</div>
+              </div>
+              <div>
+                <div class="field__label">采购类型</div>
+                <input class="input" value="服务器 / 云资源" />
+                <div class="field__hint">选择类字段点击后从底部弹出选择器</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">Timeline / 流程轨迹</div>
+            <div class="timeline">
+              <div class="tl-item is-done">
+                <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                <div class="tl-body">
+                  <div class="tl-head"><span class="tl-name">发起申请</span><span class="tl-time">10:24</span></div>
+                  <div class="tl-meta">张伟 · 产品研发部</div>
+                </div>
+              </div>
+              <div class="tl-item is-current">
+                <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                <div class="tl-body">
+                  <div class="tl-head"><span class="tl-name">部门经理审批</span><span class="tl-time">待处理</span></div>
+                  <div class="tl-meta">处理人：你</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-rail"><span class="tl-dot"></span></div>
+                <div class="tl-body">
+                  <div class="tl-head"><span class="tl-name">财务审批</span></div>
+                  <div class="tl-meta">李静 · 财务部</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">Banner / 提示条</div>
+            <div class="banner banner--info" style="margin-bottom: 10px">
+              <i data-icon="right" data-size="14"></i>
+              <span>通过后流转至「财务审批」，处理人 李静。</span>
+            </div>
+            <div class="banner banner--warning" style="margin-bottom: 10px">
+              <i data-icon="clock" data-size="14"></i>
+              <span>提交后审批中不可修改，如需变更请撤回。</span>
+            </div>
+            <div class="banner banner--danger">
+              <i data-icon="reject" data-size="14"></i>
+              <span>拒绝后流程直接结束，意见必填。</span>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">Empty / 空态</div>
+            <div class="empty" style="padding: 24px 0">
+              <div class="empty__icon"><i data-icon="inbox" data-size="26"></i></div>
+              <div class="empty__title">暂无待办</div>
+              <div class="empty__desc">所有任务都处理完了，去喝杯咖啡吧</div>
+            </div>
+          </div>
+
+          <div class="comp">
+            <div class="comp__label">ActionBar / 底部操作栏</div>
+            <div
+              style="
+                border-radius: 8px;
+                overflow: hidden;
+                border: 1px solid var(--line);
+                transform: scale(0.92);
+                transform-origin: left top;
+              "
+            >
+              <div class="actionbar" style="box-shadow: none">
+                <button class="btn btn--icon"><i data-icon="more" data-size="20"></i>更多</button>
+                <button class="btn btn--ghost">拒绝</button>
+                <button class="btn btn--primary" style="flex: 1.6">通过</button>
+              </div>
+            </div>
+            <div class="fs-cap text-3 mt-8">主操作放右侧并加宽；次要操作收进「更多」</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 06 功能范围 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">06</span>
+          <h2 class="sec__title">PC 端功能在移动端的取舍</h2>
+        </div>
+        <p class="sec__desc">
+          不是所有功能都值得搬到手机上。判断标准是：这件事在手机上做，是不是真的比「等回到工位」更好。
+        </p>
+        <table class="scope">
+          <thead>
+            <tr>
+              <th style="width: 200px">PC 端模块</th>
+              <th style="width: 110px">移动端</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>待办 / 审批</td>
+              <td><span class="tag tag--success">必须做</span></td>
+              <td>最高频。审批人往往不在电脑前，卡一个节点就是整条流程停摆。</td>
+            </tr>
+            <tr>
+              <td>发起流程 / 填表单</td>
+              <td><span class="tag tag--success">必须做</span></td>
+              <td>请假、报销、用章这类申请，发起人经常在外面。</td>
+            </tr>
+            <tr>
+              <td>流程查询</td>
+              <td><span class="tag tag--success">做</span></td>
+              <td>「我上周那个单子批到哪了」是最常见的追问，手机上必须能自己查到。</td>
+            </tr>
+            <tr>
+              <td>消息 / 抄送</td>
+              <td><span class="tag tag--success">做</span></td>
+              <td>承接推送落地页，未读红点驱动回访。</td>
+            </tr>
+            <tr>
+              <td>BPMN 设计器</td>
+              <td><span class="tag tag--danger">不做</span></td>
+              <td>画布、连线、属性面板都需要精度和屏幕面积，手机上没有可用性可言。</td>
+            </tr>
+            <tr>
+              <td>表单设计器</td>
+              <td><span class="tag tag--danger">不做</span></td>
+              <td>拖拽 + 属性配置的双栏交互，最小可用宽度约 1100px。</td>
+            </tr>
+            <tr>
+              <td>系统管理（用户 / 角色 / 权限 / 字典）</td>
+              <td><span class="tag tag--warning">只读</span></td>
+              <td>配置类操作低频且危险（改错权限影响全公司），手机上只提供查看与搜索。</td>
+            </tr>
+            <tr>
+              <td>商户管理</td>
+              <td><span class="tag tag--warning">只读</span></td>
+              <td>平台侧运维场景，接触者少，做增删改的收益不足以覆盖风险。</td>
+            </tr>
+            <tr>
+              <td>数据归档</td>
+              <td><span class="tag tag--danger">不做</span></td>
+              <td>批量运维操作，需要看日志、看进度、重跑任务，属于桌面端职责。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ==================== 07 页面 ==================== -->
+      <section class="sec">
+        <div class="sec__head">
+          <span class="sec__no">07</span>
+          <h2 class="sec__title">页面</h2>
+        </div>
+        <p class="sec__desc">
+          点击任意画板可放大，并在其中真实跳转 —— 主流程可以直接从头点到底。
+        </p>
+
+        <div class="frames" id="frames"></div>
+      </section>
+    </div>
+
+    <!-- ==================== 放大视图 ==================== -->
+    <div class="zoom" id="zoom">
+      <div class="zoom__inner">
+        <div class="zoom__phone"><iframe id="zoomFrame" title="预览"></iframe></div>
+        <div class="zoom__bar">
+          <span id="zoomName"></span>
+          <a id="zoomOpen" href="#" target="_blank">在新窗口打开</a>
+        </div>
+        <button class="zoom__close" id="zoomClose" aria-label="关闭">
+          <i data-icon="close" data-size="18"></i>
+        </button>
+      </div>
+    </div>
+
+    <script src="assets/ui.js"></script>
+    <script>
+      /**
+       * 页面清单。分组只影响展示顺序，不影响路由。
+       */
+      var PAGES = [
+        { file: 'login.html', name: '登录', desc: '账号密码 / 企业微信 / 扫码', group: '入口' },
+        { file: 'home.html', name: '工作台', desc: '待办概览 + 快捷入口 + 最近待办', group: '审批主线' },
+        { file: 'todo.html', name: '我的任务', desc: '待我处理 / 我发起的 / 待认领', group: '审批主线' },
+        { file: 'detail.html', name: '审批详情', desc: '表单 + 轨迹 + 意见 + 底部操作', group: '审批主线' },
+        { file: 'start.html', name: '发起流程', desc: '按分类浏览可用流程', group: '发起主线' },
+        { file: 'start-form.html', name: '填写表单', desc: '动态表单 + 明细行 + 附件', group: '发起主线' },
+        { file: 'query.html', name: '流程查询', desc: '状态 / 时间 / 分类筛选', group: '查询与协同' },
+        { file: 'message.html', name: '消息中心', desc: '待办提醒 / 抄送 / 系统通知', group: '查询与协同' },
+        { file: 'mine.html', name: '我的', desc: '个人信息、统计、设置', group: '查询与协同' }
+      ];
+
+      var framesEl = document.getElementById('frames');
+      framesEl.innerHTML = PAGES.map(function (p, i) {
+        return (
+          '<div class="frame" data-file="' + p.file + '" data-name="' + p.name + '">' +
+          '<div class="frame__label">' +
+          '<span class="frame__no">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<span class="frame__name">' + p.name + '</span>' +
+          '<span class="frame__desc">' + p.group + '</span>' +
+          '</div>' +
+          '<div class="frame__viewport"><iframe src="pages/' + p.file + '" title="' + p.name +
+          '" loading="lazy" scrolling="no"></iframe></div>' +
+          '<div class="fs-cap text-3" style="margin-top: 8px">' + p.desc + '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      /* ---- 缩放：让 390 宽的 iframe 铺满容器 ---- */
+      function fitFrames() {
+        document.querySelectorAll('.frame__viewport').forEach(function (vp) {
+          var iframe = vp.querySelector('iframe');
+          if (iframe) iframe.style.transform = 'scale(' + vp.clientWidth / 390 + ')';
+        });
+      }
+
+      /* ---- 放大 ---- */
+      var zoom = document.getElementById('zoom');
+      var zoomFrame = document.getElementById('zoomFrame');
+      var zoomName = document.getElementById('zoomName');
+      var zoomOpen = document.getElementById('zoomOpen');
+
+      function openZoom(file, name) {
+        zoomFrame.src = 'pages/' + file;
+        zoomName.textContent = name;
+        zoomOpen.href = 'pages/' + file;
+        zoom.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeZoom() {
+        zoom.classList.remove('is-open');
+        document.body.style.overflow = '';
+        // 清空以免后台继续加载
+        setTimeout(function () {
+          zoomFrame.src = 'about:blank';
+        }, 220);
+      }
+
+      framesEl.addEventListener('click', function (e) {
+        var frame = e.target.closest('.frame');
+        if (frame) openZoom(frame.getAttribute('data-file'), frame.getAttribute('data-name'));
+      });
+
+      document.getElementById('zoomClose').addEventListener('click', closeZoom);
+      zoom.addEventListener('click', function (e) {
+        if (e.target === zoom) closeZoom();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeZoom();
+      });
+
+      window.addEventListener('resize', fitFrames);
+      window.addEventListener('load', fitFrames);
+      fitFrames();
+
+      // ?zoom=home.html 直接打开某页的放大视图（便于分享单个页面）
+      var zoomParam = new URLSearchParams(location.search).get('zoom');
+      if (zoomParam) {
+        var hit = PAGES.filter(function (p) {
+          return p.file === zoomParam;
+        })[0];
+        if (hit) openZoom(hit.file, hit.name);
+      }
+    </script>
+  </body>
+</html>

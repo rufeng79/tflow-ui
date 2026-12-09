@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>我的任务 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      .list-top {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding: 4px var(--gutter) 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .list-body {
+        padding: 0 var(--gutter) 20px;
+      }
+
+      .group-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 4px 8px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        font-weight: 500;
+      }
+
+      .task {
+        display: block;
+        padding: 14px var(--gutter);
+        background: var(--bg-card);
+        position: relative;
+      }
+
+      .task + .task::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: var(--gutter);
+        right: 0;
+        height: 1px;
+        background: var(--line);
+        transform: scaleY(0.5);
+      }
+
+      .task:active {
+        background: var(--bg-soft);
+      }
+
+      .task__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .task__title {
+        font-size: var(--fs-md);
+        font-weight: 500;
+        letter-spacing: -0.1px;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .task__time {
+        flex: 0 0 auto;
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .task__meta {
+        margin-top: 6px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .task__meta .sep {
+        color: var(--text-4);
+      }
+
+      .task__foot {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .task__foot .spacer {
+        flex: 1 1 auto;
+      }
+
+      .task__go {
+        font-size: var(--fs-xs);
+        color: var(--brand-600);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+      }
+
+      .task__amount {
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-1);
+      }
+
+      .pane {
+        display: none;
+      }
+
+      .pane.is-active {
+        display: block;
+      }
+
+      .searchbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: var(--r-pill);
+        background: var(--bg-soft);
+        color: var(--text-3);
+        font-size: var(--fs-sm);
+        margin: 2px 0 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side"></div>
+        <div class="navbar__title">我的任务</div>
+        <div class="navbar__side navbar__side--right">
+          <button class="icon-btn" onclick="TF.toast('搜索任务')" aria-label="搜索">
+            <i data-icon="search" data-size="21"></i>
+          </button>
+          <button class="icon-btn" onclick="TF.toast('筛选：流程分类 / 紧急度 / 时间')" aria-label="筛选">
+            <i data-icon="filter" data-size="21"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="list-top">
+        <div class="searchbar" onclick="TF.toast('从这里输入流程名称 / 发起人')">
+          <i data-icon="search" data-size="15"></i>
+          搜索流程名称、发起人
+        </div>
+        <div class="segmented" id="seg">
+          <button class="segmented__item is-active" data-pane="todo">
+            待我处理<span class="count">12</span>
+          </button>
+          <button class="segmented__item" data-pane="started">
+            我发起的<span class="count">8</span>
+          </button>
+          <button class="segmented__item" data-pane="unassigned">
+            待认领<span class="count">2</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen-body list-body">
+        <!-- ============ 待我处理 ============ -->
+        <div class="pane is-active" data-pane="todo">
+          <div class="group-label"><span>今天</span><span>5 项</span></div>
+          <div class="card card--flush">
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">采购申请 · 服务器扩容</span>
+                <span class="task__time">10:24</span>
+              </div>
+              <div class="task__meta">
+                <span>部门经理审批</span><span class="sep">·</span><span>张伟 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--warning">待处理</span>
+                <span class="task__amount">¥ 128,000</span>
+                <span class="spacer"></span>
+                <span class="task__go">处理 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">用章申请 · 销售合同盖章</span>
+                <span class="task__time">09:42</span>
+              </div>
+              <div class="task__meta">
+                <span>法务审核</span><span class="sep">·</span><span>李静 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--danger">剩余 2 小时</span>
+                <span class="tag tag--neutral">加急</span>
+                <span class="spacer"></span>
+                <span class="task__go">处理 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">入职审批 · 后端工程师（P6）</span>
+                <span class="task__time">08:15</span>
+              </div>
+              <div class="task__meta">
+                <span>用人部门确认</span><span class="sep">·</span><span>王芳 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--info">本人自审</span>
+                <span class="fs-cap text-3">处理人即发起人</span>
+                <span class="spacer"></span>
+                <span class="task__go">处理 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+          </div>
+
+          <div class="group-label"><span>昨天</span><span>2 项</span></div>
+          <div class="card card--flush">
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">差旅报销 · 深圳客户拜访</span>
+                <span class="task__time">昨天 17:30</span>
+              </div>
+              <div class="task__meta">
+                <span>财务复核</span><span class="sep">·</span><span>陈明 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--warning">待处理</span>
+                <span class="task__amount">¥ 6,480</span>
+                <span class="spacer"></span>
+                <span class="task__go">处理 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">需求评审 · 审批流重构</span>
+                <span class="task__time">昨天 14:08</span>
+              </div>
+              <div class="task__meta">
+                <span>技术评审</span><span class="sep">·</span><span>赵雪 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--warning">待处理</span>
+                <span class="tag tag--neutral">抄送我</span>
+                <span class="spacer"></span>
+                <span class="task__go">处理 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============ 我发起的 ============ -->
+        <div class="pane" data-pane="started">
+          <div class="group-label"><span>进行中</span><span>3 项</span></div>
+          <div class="card card--flush">
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">采购申请 · 办公桌椅采购</span>
+                <span class="task__time">今天 09:05</span>
+              </div>
+              <div class="task__meta">
+                <span>当前：财务审批</span><span class="sep">·</span><span>李静 处理中</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--info">进行中</span>
+                <span class="task__amount">¥ 24,600</span>
+                <span class="spacer"></span>
+                <span class="task__go">查看 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">请假申请 · 年假 2 天</span>
+                <span class="task__time">昨天 16:20</span>
+              </div>
+              <div class="task__meta">
+                <span>当前：部门经理审批</span><span class="sep">·</span><span>待处理</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--info">进行中</span>
+                <span class="spacer"></span>
+                <span class="task__go">查看 <i data-icon="right" data-size="12"></i></span>
+              </div>
+            </a>
+          </div>
+
+          <div class="group-label"><span>已结束</span><span>5 项</span></div>
+          <div class="card card--flush">
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">采购申请 · 显示器 4 台</span>
+                <span class="task__time">11-28 11:30</span>
+              </div>
+              <div class="task__meta">
+                <span>全部节点通过</span><span class="sep">·</span><span>用时 1 天 3 小时</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--success">已通过</span>
+                <span class="task__amount">¥ 9,200</span>
+              </div>
+            </a>
+            <a class="task" href="detail.html">
+              <div class="task__head">
+                <span class="task__title">外出申请 · 客户驻场</span>
+                <span class="task__time">11-27 15:12</span>
+              </div>
+              <div class="task__meta">
+                <span>财务复核 驳回</span><span class="sep">·</span><span>驳回意见：缺少行程单</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--danger">已驳回</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============ 待认领 ============ -->
+        <div class="pane" data-pane="unassigned">
+          <div class="banner banner--info" style="margin: 14px 0 2px">
+            以下任务来自「候选组」，谁先签收谁处理。签收后进入你的待办。
+          </div>
+          <div class="group-label"><span>待签收</span><span>2 项</span></div>
+          <div class="card card--flush">
+            <div class="task">
+              <div class="task__head">
+                <span class="task__title">合同审批 · 年度框架协议</span>
+                <span class="task__time">12:04</span>
+              </div>
+              <div class="task__meta">
+                <span>法务部 · 候选组</span><span class="sep">·</span><span>王芳 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--neutral">待认领</span>
+                <span class="spacer"></span>
+                <button
+                  class="btn btn--primary btn--sm"
+                  onclick="TF.toast('签收成功，已加入待办', 'success')"
+                >
+                  签收
+                </button>
+              </div>
+            </div>
+            <div class="task">
+              <div class="task__head">
+                <span class="task__title">付款申请 · 供应商二期款</span>
+                <span class="task__time">11:18</span>
+              </div>
+              <div class="task__meta">
+                <span>财务部 · 候选组</span><span class="sep">·</span><span>陈明 发起</span>
+              </div>
+              <div class="task__foot">
+                <span class="tag tag--neutral">待认领</span>
+                <span class="task__amount">¥ 320,000</span>
+                <span class="spacer"></span>
+                <button
+                  class="btn btn--primary btn--sm"
+                  onclick="TF.toast('签收成功，已加入待办', 'success')"
+                >
+                  签收
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav data-tabbar="todo"></nav>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+    <script>
+      document.querySelectorAll('#seg .segmented__item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#seg .segmented__item').forEach(function (b) {
+            b.classList.remove('is-active');
+          });
+          btn.classList.add('is-active');
+          var key = btn.getAttribute('data-pane');
+          document.querySelectorAll('.pane').forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-pane') === key);
+          });
+          document.querySelector('.screen-body').scrollTop = 0;
+        });
+      });
+    </script>
+  </body>
+</html>

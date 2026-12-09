@@ -1,0 +1,202 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---------- 顶部导航 ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--tf-header-height);
+  border-bottom: 1px solid transparent;
+  background: var(--tf-bg-translucent);
+  backdrop-filter: saturate(180%) blur(12px);
+  transition: border-color 0.2s ease;
+}
+
+.header:hover {
+  border-bottom-color: var(--tf-border);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: var(--tf-max-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.brandName {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.navLink {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--tf-text-secondary);
+  white-space: nowrap;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.navLink:hover {
+  color: var(--tf-text);
+  background: var(--tf-bg-soft);
+}
+
+.navLinkActive {
+  color: var(--tf-primary);
+  background: var(--tf-primary-soft);
+  font-weight: 600;
+}
+
+.repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border: 1px solid var(--tf-border);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--tf-text-secondary);
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.repo:hover {
+  border-color: var(--tf-primary);
+  color: var(--tf-primary);
+}
+
+/* ---------- 内容区 ---------- */
+
+.main {
+  flex: 1 1 auto;
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer {
+  margin-top: 96px;
+  border-top: 1px solid var(--tf-border);
+  background: var(--tf-bg-soft);
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  justify-content: space-between;
+  max-width: var(--tf-max-width);
+  margin: 0 auto;
+  padding: 52px 24px 40px;
+}
+
+.footerBrand {
+  max-width: 280px;
+}
+
+.footerLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.footerSlogan {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--tf-text-tertiary);
+  line-height: 1.7;
+}
+
+.footerCols {
+  display: flex;
+  gap: 64px;
+  flex-wrap: wrap;
+}
+
+.footerColTitle {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tf-text);
+}
+
+.footerList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--tf-text-secondary);
+}
+
+.footerList a:hover {
+  color: var(--tf-primary);
+}
+
+.footerBottom {
+  max-width: var(--tf-max-width);
+  margin: 0 auto;
+  padding: 18px 24px 32px;
+  border-top: 1px solid var(--tf-border);
+  font-size: 12px;
+  color: var(--tf-text-tertiary);
+}
+
+@media (max-width: 720px) {
+  .headerInner {
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .brandName {
+    font-size: 16px;
+  }
+
+  .repo {
+    display: none;
+  }
+
+  .footerInner {
+    gap: 32px;
+    padding: 40px 16px 32px;
+  }
+
+  .footerCols {
+    gap: 32px;
+  }
+}

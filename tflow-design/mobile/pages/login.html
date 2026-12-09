@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TFlow · 登录</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      /* ---- 登录页私有样式 ---- */
+      /* 登录页用白底：浅灰输入框在白底上边界才清楚 */
+      .screen {
+        background: var(--bg-card);
+      }
+
+      .login {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        padding: 0 28px;
+        overflow-y: auto;
+      }
+
+      .brand {
+        padding: 44px 0 34px;
+      }
+
+      .brand__logo {
+        width: 56px;
+        height: 56px;
+        display: block;
+        margin-bottom: 20px;
+      }
+
+      .brand__name {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.6px;
+        line-height: 1.2;
+      }
+
+      .brand__slogan {
+        margin-top: 8px;
+        font-size: var(--fs-sm);
+        color: var(--text-3);
+        letter-spacing: 0.2px;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 52px;
+        border-radius: var(--r-md);
+        background: var(--bg-soft);
+        border: 1px solid transparent;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          box-shadow 0.15s;
+        padding: 0 14px;
+        gap: 10px;
+      }
+
+      .input-wrap:focus-within {
+        background: var(--bg-card);
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.1);
+      }
+
+      .input-wrap .lead {
+        color: var(--text-4);
+        display: flex;
+        flex: 0 0 auto;
+      }
+
+      .input-wrap input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font-size: var(--fs-md);
+      }
+
+      .input-wrap input::placeholder {
+        color: var(--text-4);
+      }
+
+      .eye {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-3);
+        margin-right: -6px;
+      }
+
+      .login-opts {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 16px 0 22px;
+        font-size: var(--fs-sm);
+      }
+
+      .checkbox {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text-2);
+      }
+
+      .checkbox__box {
+        width: 17px;
+        height: 17px;
+        border-radius: 4px;
+        border: 1.5px solid var(--line-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: transparent;
+        transition: all 0.15s;
+        flex: 0 0 auto;
+      }
+
+      .checkbox.is-checked .checkbox__box {
+        background: var(--brand-500);
+        border-color: var(--brand-500);
+        color: #fff;
+      }
+
+      .divider-text {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0 18px;
+        color: var(--text-4);
+        font-size: var(--fs-xs);
+      }
+
+      .divider-text::before,
+      .divider-text::after {
+        content: "";
+        flex: 1 1 auto;
+        height: 1px;
+        background: var(--line);
+      }
+
+      .sso {
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+      }
+
+      .sso__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-2);
+        font-size: var(--fs-xs);
+      }
+
+      .sso__icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--bg-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-2);
+      }
+
+      .login-foot {
+        margin-top: auto;
+        padding: 24px 0 calc(18px + var(--safe-bottom));
+        text-align: center;
+        font-size: var(--fs-cap);
+        color: var(--text-4);
+        line-height: 1.7;
+      }
+
+      .login-foot a {
+        color: var(--text-3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="login">
+        <div class="brand">
+          <img class="brand__logo" src="../assets/logo.svg" alt="TFlow" />
+          <div class="brand__name">TFlow</div>
+          <div class="brand__slogan">流程与表单一体化平台</div>
+        </div>
+
+        <form class="login-form" onsubmit="event.preventDefault(); location.href = 'home.html'">
+          <div class="input-wrap">
+            <span class="lead"><i data-icon="user" data-size="19"></i></span>
+            <input type="text" value="zhangwei" placeholder="账号 / 手机号" autocomplete="username" />
+          </div>
+
+          <div class="input-wrap">
+            <span class="lead"><i data-icon="lock" data-size="19"></i></span>
+            <input
+              id="pwd"
+              type="password"
+              value="tflow@2026"
+              placeholder="密码"
+              autocomplete="current-password"
+            />
+            <button class="eye" type="button" id="togglePwd" aria-label="显示密码">
+              <i data-icon="eye" data-size="19"></i>
+            </button>
+          </div>
+
+          <div class="login-opts">
+            <button
+              class="checkbox is-checked"
+              type="button"
+              onclick="this.classList.toggle('is-checked')"
+            >
+              <span class="checkbox__box"><i data-icon="check" data-size="12"></i></span>
+              30 天内免登录
+            </button>
+            <a class="link" href="javascript:void(0)" onclick="TF.toast('请联系管理员重置密码')">忘记密码</a>
+          </div>
+
+          <button class="btn btn--primary btn--lg btn--block" type="submit">登录</button>
+        </form>
+
+        <div class="divider-text">其他登录方式</div>
+
+        <div class="sso">
+          <a class="sso__item" href="javascript:void(0)" onclick="TF.toast('跳转企业微信授权')">
+            <span class="sso__icon"><i data-icon="chat" data-size="21"></i></span>
+            企业微信
+          </a>
+          <a class="sso__item" href="javascript:void(0)" onclick="TF.toast('跳转钉钉授权')">
+            <span class="sso__icon"><i data-icon="flow" data-size="21"></i></span>
+            钉钉
+          </a>
+          <a class="sso__item" href="javascript:void(0)" onclick="TF.toast('请使用管理端扫码')">
+            <span class="sso__icon"><i data-icon="scan" data-size="21"></i></span>
+            扫码
+          </a>
+        </div>
+
+        <div class="login-foot">
+          登录即表示同意 <a href="javascript:void(0)">服务协议</a> 与
+          <a href="javascript:void(0)">隐私政策</a><br />
+          v0.9.2 · © 2026 TFlow
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+    <script>
+      document.getElementById('togglePwd').addEventListener('click', function () {
+        var pwd = document.getElementById('pwd');
+        pwd.type = pwd.type === 'password' ? 'text' : 'password';
+        this.style.color = pwd.type === 'text' ? 'var(--brand-500)' : '';
+      });
+    </script>
+  </body>
+</html>

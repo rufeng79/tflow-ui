@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>采购申请 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      /* 审批路径预览 */
+      .route {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px var(--gutter);
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--line);
+        font-size: var(--fs-xs);
+        color: var(--text-2);
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: 0 0 auto;
+      }
+
+      .route::-webkit-scrollbar {
+        display: none;
+      }
+
+      .route__label {
+        flex: 0 0 auto;
+        color: var(--text-3);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .route__node {
+        flex: 0 0 auto;
+        height: 22px;
+        padding: 0 9px;
+        border-radius: var(--r-pill);
+        background: var(--bg-soft);
+        display: inline-flex;
+        align-items: center;
+        font-size: var(--fs-cap);
+        color: var(--text-1);
+        white-space: nowrap;
+      }
+
+      .route__node--me {
+        background: var(--brand-50);
+        color: var(--brand-600);
+        font-weight: 500;
+      }
+
+      .route__arrow {
+        flex: 0 0 auto;
+        color: var(--text-4);
+      }
+
+      /* 明细行：一条明细占两行 —— 名称占满整行，数量与金额在第二行并排。
+         四列挤在一行时名称只剩 120px，商品名根本看不全。 */
+      .item-card {
+        border-radius: var(--r-sm);
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+      }
+
+      .item-card + .item-card {
+        margin-top: 8px;
+      }
+
+      .item-card__top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .item-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        padding: 0;
+        font-size: var(--fs-base);
+        font-weight: 500;
+      }
+
+      .item-name::placeholder {
+        color: var(--text-4);
+        font-weight: 400;
+      }
+
+      .item-card__bottom {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+
+      .mini-field {
+        flex: 1 1 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .mini-field span {
+        flex: 0 0 auto;
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+      }
+
+      .mini-field input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid var(--line-strong);
+        background: var(--bg-card);
+        font-size: var(--fs-sm);
+        outline: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mini-field input:focus {
+        border-color: var(--brand-500);
+      }
+
+      .del-btn {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-4);
+        border-radius: 6px;
+      }
+
+      .del-btn:active {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .add-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 38px;
+        margin-top: 8px;
+        border-radius: var(--r-sm);
+        border: 1px dashed var(--line-strong);
+        color: var(--brand-600);
+        font-size: var(--fs-sm);
+        background: var(--bg-soft);
+        width: 100%;
+      }
+
+      .sum-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 12px;
+        font-size: var(--fs-sm);
+        color: var(--text-3);
+      }
+
+      /* 上传区 */
+      .uploader {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 4px 0 2px;
+      }
+
+      .uploader__item,
+      .uploader__add {
+        aspect-ratio: 1;
+        border-radius: var(--r-sm);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: var(--fs-cap);
+      }
+
+      .uploader__item {
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        color: var(--text-2);
+        text-align: center;
+        padding: 4px;
+      }
+
+      .uploader__add {
+        border: 1px dashed var(--line-strong);
+        color: var(--text-3);
+        background: var(--bg-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side">
+          <button class="icon-btn" data-back="start.html" aria-label="返回">
+            <i data-icon="back" data-size="22"></i>
+          </button>
+        </div>
+        <div class="navbar__title">
+          采购申请
+          <span class="navbar__sub">采购流程 v3</span>
+        </div>
+        <div class="navbar__side navbar__side--right">
+          <button class="btn btn--text" onclick="TF.toast('草稿已保存', 'success')">存草稿</button>
+        </div>
+      </div>
+
+      <!-- 审批路径预览：提交前就让人知道会走谁 -->
+      <div class="route">
+        <span class="route__label">审批路径</span>
+        <span class="route__node route__node--me">我发起</span>
+        <span class="route__arrow"><i data-icon="right" data-size="12"></i></span>
+        <span class="route__node">部门经理 · 王建国</span>
+        <span class="route__arrow"><i data-icon="right" data-size="12"></i></span>
+        <span class="route__node">财务 · 李静</span>
+        <span class="route__arrow"><i data-icon="right" data-size="12"></i></span>
+        <span class="route__node">分管副总</span>
+      </div>
+
+      <div class="screen-body screen-body--pad" style="padding-top: 12px; padding-bottom: 16px">
+        <!-- 基本信息 -->
+        <div class="card">
+          <div class="card__head"><span class="card__title">基本信息</span></div>
+          <div class="card__body" style="padding-top: 2px">
+            <div class="field" style="padding-left: 0; padding-right: 0">
+              <div class="field__label"><span class="req">*</span>申请事由</div>
+              <textarea
+                class="textarea"
+                placeholder="说明申请背景与用途，不少于 10 个字"
+                style="background: var(--bg-soft); border-color: transparent"
+              ></textarea>
+              <div class="field__hint">已输入 0 / 200 字</div>
+            </div>
+
+            <div class="field" style="padding-left: 0; padding-right: 0">
+              <div class="field__label"><span class="req">*</span>采购类型</div>
+              <div class="picker">
+                <span class="picker__value picker__value--placeholder">请选择</span>
+                <span class="cell__arrow"><i data-icon="down" data-size="16"></i></span>
+              </div>
+            </div>
+
+            <div class="field" style="padding-left: 0; padding-right: 0">
+              <div class="field__label"><span class="req">*</span>期望到货日期</div>
+              <div class="picker">
+                <span class="picker__value picker__value--placeholder">请选择日期</span>
+                <span class="cell__arrow"><i data-icon="calendar" data-size="16"></i></span>
+              </div>
+            </div>
+
+            <div class="field" style="padding-left: 0; padding-right: 0; padding-bottom: 4px">
+              <div class="field__label">使用期限</div>
+              <div class="picker">
+                <span class="picker__value picker__value--placeholder">不填则默认 12 个月</span>
+                <span class="cell__arrow"><i data-icon="down" data-size="16"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 采购明细 -->
+        <div class="card">
+          <div class="card__head">
+            <span class="card__title">采购明细</span>
+            <span class="card__extra">必填</span>
+          </div>
+          <div class="card__body" style="padding-top: 10px">
+            <div class="item-card">
+              <div class="item-card__top">
+                <input class="item-name" type="text" value="应用服务器 8C32G" placeholder="商品 / 服务名称" />
+                <button class="del-btn" onclick="this.closest('.item-card').remove()">
+                  <i data-icon="close" data-size="14"></i>
+                </button>
+              </div>
+              <div class="item-card__bottom">
+                <label class="mini-field">
+                  <span>数量</span>
+                  <input type="text" value="3" placeholder="0" inputmode="numeric" />
+                </label>
+                <label class="mini-field">
+                  <span>金额</span>
+                  <input type="text" value="96000" placeholder="0.00" inputmode="decimal" />
+                </label>
+              </div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-card__top">
+                <input class="item-name" type="text" value="负载均衡实例" placeholder="商品 / 服务名称" />
+                <button class="del-btn" onclick="this.closest('.item-card').remove()">
+                  <i data-icon="close" data-size="14"></i>
+                </button>
+              </div>
+              <div class="item-card__bottom">
+                <label class="mini-field">
+                  <span>数量</span>
+                  <input type="text" value="1" placeholder="0" inputmode="numeric" />
+                </label>
+                <label class="mini-field">
+                  <span>金额</span>
+                  <input type="text" value="32000" placeholder="0.00" inputmode="decimal" />
+                </label>
+              </div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-card__top">
+                <input class="item-name" type="text" value="" placeholder="商品 / 服务名称" />
+                <button class="del-btn" onclick="this.closest('.item-card').remove()">
+                  <i data-icon="close" data-size="14"></i>
+                </button>
+              </div>
+              <div class="item-card__bottom">
+                <label class="mini-field">
+                  <span>数量</span>
+                  <input type="text" value="" placeholder="0" inputmode="numeric" />
+                </label>
+                <label class="mini-field">
+                  <span>金额</span>
+                  <input type="text" value="" placeholder="0.00" inputmode="decimal" />
+                </label>
+              </div>
+            </div>
+
+            <button class="add-row" onclick="TF.toast('新增一行明细')">
+              <i data-icon="plus" data-size="14"></i>添加一行
+            </button>
+
+            <div class="sum-line">
+              合计 <span class="amount" style="font-size: var(--fs-lg)">¥ 128,000.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 附件 -->
+        <div class="card">
+          <div class="card__head">
+            <span class="card__title">附件</span>
+            <span class="card__extra">选填 · 最多 9 个</span>
+          </div>
+          <div class="card__body" style="padding-top: 10px">
+            <div class="uploader">
+              <div class="uploader__item" onclick="TF.toast('预览：扩容方案.pdf')">
+                <i data-icon="file" data-size="20"></i>
+                <span class="ellipsis" style="max-width: 100%">扩容方案.pdf</span>
+              </div>
+              <div class="uploader__item" onclick="TF.toast('预览：报价对比.xlsx')">
+                <i data-icon="file" data-size="20"></i>
+                <span class="ellipsis" style="max-width: 100%">报价对比.xlsx</span>
+              </div>
+              <button class="uploader__add" onclick="TF.toast('选择文件 / 拍照')">
+                <i data-icon="plus" data-size="20"></i>
+                添加
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 抄送人 -->
+        <div class="card">
+          <div class="card__body" style="padding-top: 14px; padding-bottom: 14px">
+            <div class="picker">
+              <span class="row gap-8" style="color: var(--text-2); font-size: var(--fs-base)">
+                <i data-icon="send" data-size="18"></i>抄送给
+              </span>
+              <span class="row gap-6">
+                <span class="fs-sm text-3">未选择</span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner banner--warning mt-12">
+          <i data-icon="clock" data-size="14"></i>
+          <span>提交后可在「我发起的」中查看进度；审批中不可修改，如需变更请撤回。</span>
+        </div>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="actionbar">
+        <button class="btn btn--ghost" onclick="TF.toast('草稿已保存', 'success')">存草稿</button>
+        <button
+          class="btn btn--primary"
+          style="flex: 1.8"
+          data-toast="提交成功，等待 王建国 审批"
+          data-toast-type="success"
+          onclick="setTimeout(function(){ location.href = 'todo.html' }, 1200)"
+        >
+          提交审批
+        </button>
+      </div>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+  </body>
+</html>

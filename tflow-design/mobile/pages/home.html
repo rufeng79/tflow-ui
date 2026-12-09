@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>工作台 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      .home-head {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding-bottom: 4px;
+      }
+
+      .greet {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px var(--gutter) 14px;
+      }
+
+      .greet__avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--brand-50);
+        color: var(--brand-600);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--fs-base);
+        font-weight: 600;
+        flex: 0 0 auto;
+      }
+
+      .greet__main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .greet__hi {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+        line-height: 1.3;
+      }
+
+      .greet__meta {
+        margin-top: 3px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+      }
+
+      /* ---------- 待办概览 ---------- */
+      .kpi {
+        margin: 0 var(--gutter);
+        border-radius: var(--r-lg);
+        background:
+          radial-gradient(120% 140% at 100% 0%, #e8f0ff 0%, transparent 62%),
+          linear-gradient(160deg, #f4f8ff 0%, #fbfcff 100%);
+        border: 1px solid #e5eeff;
+        padding: 16px;
+      }
+
+      .kpi__top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .kpi__num {
+        font-size: 38px;
+        font-weight: 700;
+        letter-spacing: -1.6px;
+        line-height: 1;
+        color: var(--brand-600);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi__unit {
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        color: var(--text-2);
+        margin-left: 6px;
+        letter-spacing: 0;
+      }
+
+      .kpi__label {
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .kpi__link {
+        font-size: var(--fs-sm);
+        color: var(--brand-600);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 0 2px;
+      }
+
+      .kpi__split {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #e6eeff;
+      }
+
+      .kpi__cell {
+        text-align: center;
+        position: relative;
+      }
+
+      .kpi__cell + .kpi__cell::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        bottom: 2px;
+        width: 1px;
+        background: #e6eeff;
+      }
+
+      .kpi__cell b {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi__cell span {
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+      }
+
+      /* ---------- 快捷入口 ---------- */
+      .quick {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 12px var(--gutter) 0;
+        background: var(--bg-card);
+        border-radius: var(--r-md);
+        box-shadow: var(--shadow-1);
+        padding: 16px 4px;
+      }
+
+      .quick__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-size: var(--fs-xs);
+        color: var(--text-2);
+      }
+
+      .quick__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-soft);
+        color: var(--text-1);
+      }
+
+      .quick__icon--brand {
+        background: var(--brand-500);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(22, 119, 255, 0.28);
+      }
+
+      /* ---------- 最近待办 ---------- */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 4px 10px;
+      }
+
+      .sec-title {
+        font-size: var(--fs-base);
+        font-weight: 600;
+        letter-spacing: -0.1px;
+      }
+
+      .sec-more {
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .todo-item {
+        display: block;
+        padding: 14px var(--gutter);
+        background: var(--bg-card);
+        position: relative;
+      }
+
+      .todo-item + .todo-item::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: var(--gutter);
+        right: 0;
+        height: 1px;
+        background: var(--line);
+        transform: scaleY(0.5);
+      }
+
+      .todo-item:active {
+        background: var(--bg-soft);
+      }
+
+      .todo-item__top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .todo-item__name {
+        font-size: var(--fs-md);
+        font-weight: 500;
+        letter-spacing: -0.1px;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .todo-item__time {
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        flex: 0 0 auto;
+      }
+
+      .todo-item__sub {
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        flex-wrap: wrap;
+      }
+
+      .dot-sep::before {
+        content: "·";
+        margin-right: 6px;
+        color: var(--text-4);
+      }
+
+      .todo-item__foot {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .amount {
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--text-1);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div class="home-head">
+        <div data-statusbar></div>
+        <div class="greet">
+          <div class="greet__avatar">张</div>
+          <div class="greet__main">
+            <div class="greet__hi">早上好，张伟</div>
+            <div class="greet__meta">产品研发部 · 部门经理</div>
+          </div>
+          <a class="icon-btn" href="message.html" aria-label="消息">
+            <i data-icon="bell" data-size="22"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="screen-body" style="padding-top: 12px">
+        <!-- 待办概览 -->
+        <div class="kpi">
+          <div class="kpi__top">
+            <div>
+              <div class="kpi__label"><i data-icon="clock" data-size="13"></i>待我处理</div>
+              <div>
+                <span class="kpi__num">12</span><span class="kpi__unit">项</span>
+              </div>
+            </div>
+            <a class="kpi__link" href="todo.html">
+              立即处理 <i data-icon="right" data-size="14"></i>
+            </a>
+          </div>
+          <div class="kpi__split">
+            <div class="kpi__cell"><b>8</b><span>我发起的</span></div>
+            <div class="kpi__cell"><b>2</b><span>待认领</span></div>
+            <div class="kpi__cell"><b>36</b><span>本月已办</span></div>
+          </div>
+        </div>
+
+        <!-- 快捷入口 -->
+        <div class="quick">
+          <a class="quick__item" href="start.html">
+            <span class="quick__icon quick__icon--brand"><i data-icon="plus" data-size="23"></i></span>
+            发起流程
+          </a>
+          <a class="quick__item" href="query.html">
+            <span class="quick__icon"><i data-icon="search" data-size="21"></i></span>
+            流程查询
+          </a>
+          <a class="quick__item" href="todo.html">
+            <span class="quick__icon"><i data-icon="send" data-size="21"></i></span>
+            我发起的
+          </a>
+          <a class="quick__item" href="message.html">
+            <span class="quick__icon"><i data-icon="inbox" data-size="21"></i></span>
+            抄送我的
+          </a>
+        </div>
+
+        <div style="padding: 0 var(--gutter)">
+          <div class="sec-head">
+            <span class="sec-title">最近待办</span>
+            <a class="sec-more" href="todo.html">
+              全部 12 项 <i data-icon="right" data-size="13"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="card card--flush" style="margin: 0 var(--gutter)">
+          <a class="todo-item" href="detail.html">
+            <div class="todo-item__top">
+              <span class="todo-item__name">采购申请 · 服务器扩容</span>
+              <span class="todo-item__time">10 分钟前</span>
+            </div>
+            <div class="todo-item__sub">
+              <span class="tag tag--dot tag--neutral">部门经理审批</span>
+              <span class="dot-sep">张伟 发起</span>
+              <span class="dot-sep">华东-生产环境</span>
+            </div>
+            <div class="todo-item__foot">
+              <span class="amount">¥ 128,000</span>
+              <span class="tag tag--neutral">3 个附件</span>
+            </div>
+          </a>
+
+          <a class="todo-item" href="detail.html">
+            <div class="todo-item__top">
+              <span class="todo-item__name">用章申请 · 合同盖章</span>
+              <span class="todo-item__time">42 分钟前</span>
+            </div>
+            <div class="todo-item__sub">
+              <span class="tag tag--dot tag--neutral">法务审核</span>
+              <span class="dot-sep">李静 发起</span>
+              <span class="dot-sep">销售合同</span>
+            </div>
+            <div class="todo-item__foot">
+              <span class="tag tag--danger">剩余 2 小时</span>
+              <span class="tag tag--neutral">加急</span>
+            </div>
+          </a>
+
+          <a class="todo-item" href="detail.html">
+            <div class="todo-item__top">
+              <span class="todo-item__name">入职审批 · 后端工程师</span>
+              <span class="todo-item__time">2 小时前</span>
+            </div>
+            <div class="todo-item__sub">
+              <span class="tag tag--dot tag--neutral">用人部门确认</span>
+              <span class="dot-sep">王芳 发起</span>
+              <span class="dot-sep">研发中心</span>
+            </div>
+            <div class="todo-item__foot">
+              <span class="tag tag--info">本人自审</span>
+              <span class="fs-xs text-3">处理人即发起人</span>
+            </div>
+          </a>
+        </div>
+
+        <div style="height: 20px"></div>
+      </div>
+
+      <nav data-tabbar="home"></nav>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+  </body>
+</html>

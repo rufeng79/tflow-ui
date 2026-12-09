@@ -1,0 +1,179 @@
+/**
+ * TFlow 移动端全局样式
+ *
+ * 设计 token 与 design/mobile/assets/tokens.css 保持一致；
+ * 同时把 antd-mobile 的主题变量指向同一套颜色，避免组件库默认蓝和品牌蓝打架。
+ */
+
+:root {
+  /* ---------- 品牌色 ---------- */
+  --brand-50: #eef4ff;
+  --brand-100: #dbe8ff;
+  --brand-200: #bcd4ff;
+  --brand-500: #1677ff;
+  --brand-600: #0958d9;
+  --brand-700: #003eb3;
+
+  /* ---------- 语义色 ---------- */
+  --success: #16a34a;
+  --success-bg: #ecfdf3;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --danger: #e5484d;
+  --danger-bg: #fef2f2;
+
+  /* ---------- 文字 ---------- */
+  --text-1: #0f172a;
+  --text-2: #475569;
+  --text-3: #8a99ab;
+  --text-4: #c2ccd9;
+
+  /* ---------- 背景与分隔线 ---------- */
+  --bg-page: #f4f6f9;
+  --bg-card: #ffffff;
+  --bg-soft: #f7f9fc;
+  --bg-fill: #eef1f5;
+  --line: #e9eef4;
+  --line-strong: #dce4ee;
+
+  /* ---------- 圆角 ---------- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* ---------- 间距 ---------- */
+  --gutter: 16px;
+  --navbar-h: 44px;
+  --tabbar-h: 56px;
+
+  /* ---------- antd-mobile 主题 ---------- */
+  --adm-color-primary: #1677ff;
+  --adm-color-success: #16a34a;
+  --adm-color-warning: #d97706;
+  --adm-color-danger: #e5484d;
+  --adm-color-text: #0f172a;
+  --adm-color-text-secondary: #475569;
+  --adm-color-weak: #8a99ab;
+  --adm-color-light: #c2ccd9;
+  --adm-color-border: #e9eef4;
+  --adm-color-background: #ffffff;
+  --adm-font-size-main: 14px;
+  --adm-radius-m: 12px;
+  --adm-radius-l: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-1);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* 移动端点击不要出现灰色高亮块 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 桌面浏览器打开时居中成手机宽度，不至于把列表拉成一整行 */
+#root {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg-page);
+  position: relative;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- 通用页面容器 ---------- */
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.page__body {
+  padding: 12px var(--gutter) 0;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+}
+
+.card + .card {
+  margin-top: 12px;
+}
+
+/* ---------- 状态标签 ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tag--pending {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.tag--done {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.tag--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* 中性标签：用于节点名这类"标识"而非"状态"，避免和待处理的橙色抢语义 */
+.tag--neutral {
+  background: var(--bg-fill);
+  color: var(--text-2);
+}
+
+/* ---------- 文本截断 ---------- */
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- antd-mobile 外观对齐设计 token ---------- */
+/* 按钮圆角走自己的 token，不依赖组件库的变量命名 */
+.adm-button {
+  border-radius: var(--r-md);
+}
+
+.adm-button-large {
+  border-radius: var(--r-md);
+}
+
+/* NavBar 底部细分隔线，和页面其他分割保持同一灰度 */
+.adm-nav-bar {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Tab 下的指示条用品牌色，默认就是，这里只是收窄一点视觉重量 */
+.adm-tabs-header {
+  border-bottom: none;
+}

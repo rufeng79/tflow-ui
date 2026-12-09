@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>流程查询 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      .filters {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding: 2px var(--gutter) 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .filters__row {
+        margin-top: 10px;
+      }
+
+      .filters__label {
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .filters__label .req {
+        color: var(--danger);
+        font-weight: 600;
+      }
+
+      /* 时间区间选择行 */
+      .range {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: var(--r-sm);
+        border: 1px solid var(--line-strong);
+        background: var(--bg-soft);
+        font-size: var(--fs-sm);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .range__seg {
+        flex: 1 1 0;
+        color: var(--text-1);
+        text-align: center;
+      }
+
+      .range__sep {
+        color: var(--text-4);
+        font-size: var(--fs-xs);
+      }
+
+      .result-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 4px 8px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+      }
+
+      .q-item {
+        display: block;
+        padding: 14px var(--gutter);
+        background: var(--bg-card);
+        position: relative;
+      }
+
+      .q-item + .q-item::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: var(--gutter);
+        right: 0;
+        height: 1px;
+        background: var(--line);
+        transform: scaleY(0.5);
+      }
+
+      .q-item:active {
+        background: var(--bg-soft);
+      }
+
+      .q-item__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .q-item__name {
+        font-size: var(--fs-md);
+        font-weight: 500;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .q-item__no {
+        margin-top: 4px;
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.1px;
+      }
+
+      .q-item__foot {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        flex-wrap: wrap;
+      }
+
+      .q-item__foot b {
+        font-weight: 500;
+        color: var(--text-2);
+      }
+
+      .hide {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side">
+          <button class="icon-btn" data-back="home.html" aria-label="返回">
+            <i data-icon="back" data-size="22"></i>
+          </button>
+        </div>
+        <div class="navbar__title">流程查询</div>
+        <div class="navbar__side navbar__side--right">
+          <button class="btn btn--text" onclick="TF.toast('已重置筛选条件')">重置</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <!-- 状态：必选 -->
+        <div class="filters__row" style="margin-top: 2px">
+          <div class="filters__label"><span class="req">*</span>状态</div>
+          <div class="chips" id="statusChips">
+            <button class="chip is-active" data-status="running">进行中</button>
+            <button class="chip" data-status="finished">已结束</button>
+            <button class="chip" data-status="rejected">已驳回</button>
+            <button class="chip" data-status="all">全部</button>
+          </div>
+        </div>
+
+        <!-- 结束时间：状态不是「进行中」时必填 -->
+        <div class="filters__row hide" id="rangeRow">
+          <div class="filters__label"><span class="req">*</span>结束时间</div>
+          <div class="range">
+            <span class="range__seg">2026-11-01</span>
+            <span class="range__sep">至</span>
+            <span class="range__seg">2026-12-01</span>
+            <span class="cell__arrow"><i data-icon="calendar" data-size="16"></i></span>
+          </div>
+          <div class="row gap-8 mt-8" style="overflow-x: auto">
+            <button class="chip" style="height: 26px; font-size: var(--fs-cap)">近 7 天</button>
+            <button class="chip" style="height: 26px; font-size: var(--fs-cap)">近 30 天</button>
+            <button class="chip is-active" style="height: 26px; font-size: var(--fs-cap)">本月</button>
+          </div>
+        </div>
+
+        <!-- 流程分类 -->
+        <div class="filters__row">
+          <div class="filters__label">流程分类</div>
+          <div class="chips">
+            <button class="chip is-active">全部</button>
+            <button class="chip">采购</button>
+            <button class="chip">财务</button>
+            <button class="chip">人事</button>
+            <button class="chip">研发</button>
+          </div>
+        </div>
+
+        <!-- 更多条件 -->
+        <div class="filters__row">
+          <button class="row gap-6" style="color: var(--text-2); font-size: var(--fs-sm)">
+            <i data-icon="filter" data-size="15"></i>
+            更多条件（发起人 / 单号）
+            <i data-icon="down" data-size="13"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen-body" style="padding: 0 var(--gutter) 20px">
+        <div class="result-bar">
+          <span>共 8 条结果</span>
+          <span class="row gap-4">按发起时间倒序 <i data-icon="down" data-size="12"></i></span>
+        </div>
+
+        <div class="card card--flush">
+          <a class="q-item" href="detail.html">
+            <div class="q-item__top">
+              <span class="q-item__name">采购申请 · 服务器扩容</span>
+              <span class="tag tag--info">进行中</span>
+            </div>
+            <div class="q-item__no">PO-2026-1201-0042</div>
+            <div class="q-item__foot">
+              <b>张伟</b><span>·</span><span>12-01 10:24 发起</span>
+              <span>·</span><span>当前：部门经理审批</span>
+            </div>
+          </a>
+
+          <a class="q-item" href="detail.html">
+            <div class="q-item__top">
+              <span class="q-item__name">采购申请 · 办公桌椅采购</span>
+              <span class="tag tag--info">进行中</span>
+            </div>
+            <div class="q-item__no">PO-2026-1201-0038</div>
+            <div class="q-item__foot">
+              <b>张伟</b><span>·</span><span>12-01 09:05 发起</span>
+              <span>·</span><span>当前：财务审批</span>
+            </div>
+          </a>
+
+          <a class="q-item" href="detail.html">
+            <div class="q-item__top">
+              <span class="q-item__name">用章申请 · 销售合同盖章</span>
+              <span class="tag tag--warning">即将超时</span>
+            </div>
+            <div class="q-item__no">SEAL-2026-1201-0007</div>
+            <div class="q-item__foot">
+              <b>李静</b><span>·</span><span>12-01 09:42 发起</span>
+              <span>·</span><span>剩余 2 小时</span>
+            </div>
+          </a>
+
+          <a class="q-item" href="detail.html">
+            <div class="q-item__top">
+              <span class="q-item__name">需求评审 · 审批流重构</span>
+              <span class="tag tag--success">已通过</span>
+            </div>
+            <div class="q-item__no">REQ-2026-1130-0021</div>
+            <div class="q-item__foot">
+              <b>赵雪</b><span>·</span><span>11-30 14:08 发起</span>
+              <span>·</span><span>12-01 11:20 结束</span>
+            </div>
+          </a>
+
+          <a class="q-item" href="detail.html">
+            <div class="q-item__top">
+              <span class="q-item__name">差旅报销 · 深圳客户拜访</span>
+              <span class="tag tag--success">已通过</span>
+            </div>
+            <div class="q-item__no">EXP-2026-1129-0114</div>
+            <div class="q-item__foot">
+              <b>陈明</b><span>·</span><span>11-29 09:12 发起</span>
+              <span>·</span><span>11-30 16:40 结束</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="empty" style="padding: 24px 0 8px">
+          <div class="fs-xs text-3">已显示全部 5 条</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+    <script>
+      // 状态切换：非「进行中」时才需要结束时间
+      var rangeRow = document.getElementById('rangeRow');
+      document.querySelectorAll('#statusChips .chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('#statusChips .chip').forEach(function (c) {
+            c.classList.remove('is-active');
+          });
+          chip.classList.add('is-active');
+          var needRange = chip.getAttribute('data-status') !== 'running';
+          rangeRow.classList.toggle('hide', !needRange);
+        });
+      });
+    </script>
+  </body>
+</html>

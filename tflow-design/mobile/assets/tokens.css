@@ -1,0 +1,79 @@
+/**
+ * TFlow Mobile —— 设计 token
+ *
+ * 与 PC 端共用同一个品牌主色（#1677ff），但移动端的层级靠「留白 + 卡片 + 分隔线」，
+ * 不靠阴影堆叠，所以这里的阴影比 PC 端更轻。
+ *
+ * 命名规则：
+ *   --brand-*    品牌色阶（50 最浅，700 最深）
+ *   --text-1..4  文字四级（主 / 次 / 弱 / 禁用）
+ *   --bg-*       背景三层（页面灰 / 卡片白 / 填充灰）
+ *   --line-*     分隔线
+ */
+
+:root {
+  /* ---------- 品牌色 ---------- */
+  --brand-50: #eef4ff;
+  --brand-100: #dbe8ff;
+  --brand-200: #bcd4ff;
+  --brand-500: #1677ff;
+  --brand-600: #0958d9;
+  --brand-700: #003eb3;
+
+  /* ---------- 语义色（涨红跌绿，符合国内习惯；这里用于流程状态） ---------- */
+  --success: #16a34a;
+  --success-bg: #ecfdf3;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --danger: #e5484d;
+  --danger-bg: #fef2f2;
+  --info: #0958d9;
+  --info-bg: #eef4ff;
+
+  /* ---------- 文字 ---------- */
+  --text-1: #0f172a;
+  --text-2: #475569;
+  --text-3: #8a99ab;
+  --text-4: #c2ccd9;
+
+  /* ---------- 背景 ---------- */
+  --bg-page: #f4f6f9;
+  --bg-card: #ffffff;
+  --bg-soft: #f7f9fc;
+  --bg-fill: #eef1f5;
+  --bg-mask: rgba(15, 23, 42, 0.45);
+
+  /* ---------- 分隔线 ---------- */
+  --line: #e9eef4;
+  --line-strong: #dce4ee;
+
+  /* ---------- 圆角 ---------- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-2: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --shadow-up: 0 -2px 18px rgba(15, 23, 42, 0.07);
+
+  /* ---------- 布局 ---------- */
+  --safe-top: 44px; /* iOS 状态栏 */
+  --safe-bottom: 22px; /* Home Indicator */
+  --navbar-h: 44px;
+  --tabbar-h: 56px;
+  --gutter: 16px; /* 页面左右留白 */
+
+  /* ---------- 字阶 ---------- */
+  --fs-cap: 11px; /* 辅助说明 / 时间戳 */
+  --fs-xs: 12px; /* 次要信息 */
+  --fs-sm: 13px; /* 列表副标题 */
+  --fs-base: 14px; /* 正文 */
+  --fs-md: 15px; /* 列表主标题 */
+  --fs-lg: 17px; /* 导航标题 */
+  --fs-xl: 20px; /* 卡片大标题 */
+  --fs-2xl: 24px; /* 数字 */
+  --fs-3xl: 30px; /* 大数字 */
+}

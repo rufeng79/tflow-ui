@@ -1,0 +1,61 @@
+/**
+ * BPMN 只读查看器的状态样式。
+ *
+ * 颜色（黄底橙边、绿底绿边、红底红边、灰色连线）由 BpmnViewer 的 `render.shape` /
+ * `render.connection` 事件写进 bpmn-js 的 attrs 里；
+ * 这里只补 attrs 带不动的两项：虚线与线宽
+ * （bpmn-js 18 的渲染器只从 attrs 里取 fill / stroke）。
+ *
+ * marker 由 `canvas.addMarker()` 加到节点的图形组（`.djs-element`）上，
+ * 与 bpmn-js 自带的 connect-ok 等 marker 同一位置。
+ */
+
+/** 当前所在节点：橙色虚线边框 */
+.djs-element.node-active .djs-visual > :nth-child(1) {
+  stroke-width: 2px !important;
+  stroke-dasharray: 5 4 !important;
+}
+
+/**
+ * 被自动跳过的节点：灰色虚线边框。
+ *
+ * 颜色由 `render.shape` 写成灰底灰边，这里只补虚线 ——
+ * 和「当前节点」同一种虚线节奏，但色系是灰的，不会看混。
+ */
+.djs-element.node-skipped .djs-visual > :nth-child(1) {
+  stroke-width: 2px !important;
+  stroke-dasharray: 5 4 !important;
+}
+
+/**
+ * 被拒绝的节点：红色加粗边框。
+ *
+ * 颜色（浅红底 + 红边）由 `render.shape` 写入，这里补线宽 ——
+ * 拒绝是「整单在这里结束」，比普通已完成节点更重，用实线加粗而不是虚线。
+ */
+.djs-element.node-rejected .djs-visual > :nth-child(1) {
+  stroke-width: 2px !important;
+}
+
+/**
+ * 跳过节点两端的连线：虚线（颜色由 render.connection 写成深灰）
+ *
+ * 连线不能用 `:nth-child(1)`：bpmn-js 渲染 sequenceFlow 时会先把箭头 marker 的
+ * `<defs>` 塞进 `.djs-visual`，线本身是第二个子元素 —— 选第一个等于选中 defs，
+ * 虚线样式根本没落到线上（节点没有 defs，所以节点虚线一直是对的）。
+ */
+.djs-connection.flow-skipped .djs-visual > polyline,
+.djs-connection.flow-skipped .djs-visual > path {
+  stroke-dasharray: 5 4 !important;
+}
+
+/** 还没走到的连线：虚线（同上，直接选线元素） */
+.djs-connection.flow-pending .djs-visual > polyline,
+.djs-connection.flow-pending .djs-visual > path {
+  stroke-dasharray: 5 4 !important;
+}
+
+/** 还没走到的连线上的文字：跟线一起变灰 */
+.djs-element.label-pending text {
+  fill: #bfbfbf !important;
+}

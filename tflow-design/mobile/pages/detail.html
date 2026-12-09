@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>审批详情 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      /* ---------- 顶部信息区 ---------- */
+      .head {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding: 2px var(--gutter) 16px;
+      }
+
+      .head__badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .head__title {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.38;
+        letter-spacing: -0.3px;
+      }
+
+      .head__no {
+        margin-top: 6px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .head__grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 16px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+
+      .head__grid div {
+        min-width: 0;
+      }
+
+      .head__grid span {
+        display: block;
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        margin-bottom: 2px;
+      }
+
+      .head__grid b {
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        color: var(--text-1);
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .deadline {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: var(--r-pill);
+        background: var(--warning-bg);
+        color: #92400e;
+        font-size: var(--fs-xs);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- 明细表 ---------- */
+      .mini-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--fs-sm);
+        margin: 4px 0 2px;
+      }
+
+      .mini-table th {
+        text-align: left;
+        font-weight: 400;
+        color: var(--text-3);
+        font-size: var(--fs-cap);
+        padding: 0 0 6px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mini-table th:nth-child(2),
+      .mini-table td:nth-child(2) {
+        width: 52px;
+        text-align: center;
+      }
+
+      .mini-table th:last-child,
+      .mini-table td:last-child {
+        width: 86px;
+        text-align: right;
+      }
+
+      .mini-table td {
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mini-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .mini-table .total td {
+        border-bottom: 0;
+        padding-top: 10px;
+        font-weight: 600;
+      }
+
+      .mini-table .total td:first-child {
+        text-align: right;
+        color: var(--text-3);
+        font-weight: 400;
+        font-size: var(--fs-xs);
+      }
+
+      .amount-big {
+        font-size: var(--fs-lg);
+        font-weight: 600;
+        color: var(--text-1);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.3px;
+      }
+
+      /* ---------- 附件 ---------- */
+      .file {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+      }
+
+      .file + .file {
+        border-top: 1px solid var(--line);
+      }
+
+      .file__icon {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--r-sm);
+        background: var(--bg-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-2);
+        flex: 0 0 auto;
+      }
+
+      .file__main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .file__name {
+        font-size: var(--fs-sm);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .file__size {
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+        margin-top: 1px;
+      }
+
+      /* ---------- 流程图入口 ---------- */
+      .flow-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px var(--gutter);
+        background: var(--bg-card);
+        border-radius: var(--r-md);
+        margin-top: 12px;
+        box-shadow: var(--shadow-1);
+      }
+
+      .flow-link__thumb {
+        width: 52px;
+        height: 34px;
+        border-radius: 6px;
+        background: var(--brand-50);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand-500);
+        flex: 0 0 auto;
+        border: 1px solid #dfe9ff;
+      }
+
+      /* ---------- 意见输入 ---------- */
+      .quick-reply {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 10px 0 2px;
+        scrollbar-width: none;
+      }
+
+      .quick-reply::-webkit-scrollbar {
+        display: none;
+      }
+
+      .quick-reply .chip {
+        height: 28px;
+        font-size: var(--fs-xs);
+      }
+
+      /* ---------- 轨迹卡右下角 ---------- */
+      .tl-node-tag {
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side">
+          <button class="icon-btn" data-back="todo.html" aria-label="返回">
+            <i data-icon="back" data-size="22"></i>
+          </button>
+        </div>
+        <div class="navbar__title">审批详情</div>
+        <div class="navbar__side navbar__side--right">
+          <button class="icon-btn" data-open="#sheet-more" aria-label="更多">
+            <i data-icon="more" data-size="22"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <!-- ==================== 顶部信息 ==================== -->
+        <div class="head">
+          <div class="head__badges">
+            <span class="tag tag--warning">待你审批</span>
+            <span class="tag tag--danger">加急</span>
+          </div>
+          <h1 class="head__title">采购申请 · 服务器扩容</h1>
+          <div class="head__no">单号 PO-2026-1201-0042</div>
+
+          <div class="head__grid">
+            <div><span>发起人</span><b>张伟</b></div>
+            <div><span>所在部门</span><b>产品研发部</b></div>
+            <div><span>发起时间</span><b>12-01 10:24</b></div>
+            <div><span>当前节点</span><b>部门经理审批</b></div>
+          </div>
+
+          <div class="deadline">
+            <i data-icon="clock" data-size="14"></i>
+            剩余 22 小时 18 分
+          </div>
+        </div>
+
+        <div class="screen-body--pad" style="padding-top: 12px; padding-bottom: 16px">
+          <!-- ==================== 申请内容 ==================== -->
+          <div class="card">
+            <div class="card__head">
+              <span class="card__title">申请内容</span>
+              <span class="card__extra">张伟 填写</span>
+            </div>
+            <div class="card__body">
+              <div class="readonly-row">
+                <div class="readonly-row__k">申请事由</div>
+                <div class="readonly-row__v">
+                  华东生产环境集群 CPU 持续高位（近 7 日均值 87%），双十一大促前需扩容 4 台应用服务器，缓解下单链路压力。
+                </div>
+              </div>
+              <div class="readonly-row">
+                <div class="readonly-row__k">采购类型</div>
+                <div class="readonly-row__v">服务器 / 云资源</div>
+              </div>
+              <div class="readonly-row">
+                <div class="readonly-row__k">期望到货</div>
+                <div class="readonly-row__v">2026-12-15</div>
+              </div>
+              <div class="readonly-row">
+                <div class="readonly-row__k">使用期限</div>
+                <div class="readonly-row__v">12 个月</div>
+              </div>
+
+              <div class="section-label" style="padding: 14px 0 4px">采购明细</div>
+              <table class="mini-table">
+                <thead>
+                  <tr><th>名称</th><th>数量</th><th>金额</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>应用服务器 8C32G</td><td>3</td><td>¥ 96,000</td></tr>
+                  <tr><td>负载均衡实例</td><td>1</td><td>¥ 32,000</td></tr>
+                  <tr class="total">
+                    <td colspan="2">合计</td>
+                    <td><span class="amount-big">¥ 128,000</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="section-label" style="padding: 14px 0 2px">附件 · 3</div>
+              <div class="file" onclick="TF.toast('预览：扩容方案.pdf')">
+                <span class="file__icon"><i data-icon="file" data-size="18"></i></span>
+                <div class="file__main">
+                  <div class="file__name">华东集群扩容方案.pdf</div>
+                  <div class="file__size">1.8 MB · PDF</div>
+                </div>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </div>
+              <div class="file" onclick="TF.toast('预览：报价单.xlsx')">
+                <span class="file__icon"><i data-icon="file" data-size="18"></i></span>
+                <div class="file__main">
+                  <div class="file__name">三家供应商报价对比.xlsx</div>
+                  <div class="file__size">246 KB · Excel</div>
+                </div>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </div>
+              <div class="file" onclick="TF.toast('预览：监控截图.png')">
+                <span class="file__icon"><i data-icon="file" data-size="18"></i></span>
+                <div class="file__main">
+                  <div class="file__name">近 7 日 CPU 监控.png</div>
+                  <div class="file__size">512 KB · 图片</div>
+                </div>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 流程图入口 ==================== -->
+          <a class="flow-link" href="javascript:void(0)" onclick="TF.toast('打开 BPMN 流程图（只读，高亮当前节点）')">
+            <span class="flow-link__thumb"><i data-icon="flow" data-size="20"></i></span>
+            <div style="flex: 1 1 auto">
+              <div style="font-size: var(--fs-sm); font-weight: 500">查看流程图</div>
+              <div class="fs-cap text-3">5 个节点 · 已完成 1 个</div>
+            </div>
+            <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+          </a>
+
+          <!-- ==================== 流程轨迹 ==================== -->
+          <div class="card">
+            <div class="card__head">
+              <span class="card__title">流程轨迹</span>
+              <span class="card__extra">共 5 个节点</span>
+            </div>
+            <div class="card__body">
+              <div class="timeline">
+                <div class="tl-item is-done">
+                  <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                  <div class="tl-body">
+                    <div class="tl-head">
+                      <span class="tl-name">发起申请</span>
+                      <span class="tl-time">12-01 10:24</span>
+                    </div>
+                    <div class="tl-meta">张伟 · 产品研发部</div>
+                  </div>
+                </div>
+
+                <div class="tl-item is-current">
+                  <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                  <div class="tl-body">
+                    <div class="tl-head">
+                      <span class="tl-name">部门经理审批</span>
+                      <span class="tl-time">待处理</span>
+                    </div>
+                    <div class="tl-meta">处理人：你</div>
+                    <div class="tl-comment">等待你的审批意见</div>
+                  </div>
+                </div>
+
+                <div class="tl-item">
+                  <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                  <div class="tl-body">
+                    <div class="tl-head"><span class="tl-name">财务审批</span></div>
+                    <div class="tl-meta">李静 · 财务部</div>
+                  </div>
+                </div>
+
+                <div class="tl-item">
+                  <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+                  <div class="tl-body">
+                    <div class="tl-head"><span class="tl-name">分管副总审批</span></div>
+                    <div class="tl-meta">王建国 · 总经理办公室</div>
+                  </div>
+                </div>
+
+                <div class="tl-item">
+                  <div class="tl-rail"><span class="tl-dot"></span></div>
+                  <div class="tl-body">
+                    <div class="tl-head"><span class="tl-name">流程结束</span></div>
+                    <div class="tl-meta">审批通过后自动归档</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 审批意见 ==================== -->
+          <div class="card">
+            <div class="card__head">
+              <span class="card__title">审批意见</span>
+              <span class="card__extra">选填</span>
+            </div>
+            <div class="card__body">
+              <textarea class="textarea" id="comment" placeholder="填写审批意见，驳回时必填"></textarea>
+              <div class="quick-reply">
+                <button class="chip" data-fill="同意，情况属实。">同意，情况属实</button>
+                <button class="chip" data-fill="请补充近 3 个月的用量数据。">请补充用量数据</button>
+                <button class="chip" data-fill="金额超预算，建议走专项审批。">超预算</button>
+                <button class="chip" data-fill="已与供应商确认交期，可以采购。">已确认交期</button>
+              </div>
+              <div class="row row--between mt-12">
+                <div class="row gap-8 text-3 fs-xs">
+                  <i data-icon="attach" data-size="16"></i>
+                  <span>添加附件（最多 5 个）</span>
+                </div>
+                <span class="fs-cap text-3">0 / 500</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 只读态提示：非当前处理人时看到的样子 -->
+          <div class="banner banner--info mt-12">
+            <i data-icon="eye" data-size="14"></i>
+            <span>你在本流程中无审批权限，页面为只读态。审批按钮仅在「待你处理」时出现。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 底部操作栏 ==================== -->
+      <div class="actionbar">
+        <button class="btn btn--icon" data-open="#sheet-more">
+          <i data-icon="more" data-size="20"></i>
+          更多
+        </button>
+        <button class="btn btn--ghost" data-open="#sheet-reject">拒绝</button>
+        <button class="btn btn--primary" data-open="#sheet-pass" style="flex: 1.6">通过</button>
+      </div>
+
+      <!-- ==================== 弹层：通过 ==================== -->
+      <div class="sheet-layer" id="sheet-pass">
+        <div class="sheet-mask"></div>
+        <div class="sheet">
+          <div class="sheet__grabber"></div>
+          <div class="sheet__head">
+            <span class="sheet__title">确认通过</span>
+            <button class="icon-btn" data-close aria-label="关闭">
+              <i data-icon="close" data-size="20"></i>
+            </button>
+          </div>
+          <div class="sheet__body">
+            <div class="banner banner--info" style="margin-bottom: 12px">
+              <i data-icon="right" data-size="14"></i>
+              <span>通过后流转至「财务审批」，处理人 李静。</span>
+            </div>
+            <textarea class="textarea" placeholder="审批意见（选填）" id="pass-comment">同意，情况属实。</textarea>
+            <div class="quick-reply">
+              <button class="chip" data-fill="同意，情况属实。">同意，情况属实</button>
+              <button class="chip" data-fill="同意，请按流程采购。">同意，请按流程采购</button>
+              <button class="chip" data-fill="已核实预算。">已核实预算</button>
+            </div>
+          </div>
+          <div class="sheet__foot">
+            <button class="btn btn--ghost" data-close>取消</button>
+            <button
+              class="btn btn--primary"
+              data-toast="已通过，流程流转至财务审批"
+              data-toast-type="success"
+              onclick="setTimeout(function(){ location.href = 'todo.html' }, 1200)"
+            >
+              确认通过
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 弹层：拒绝 ==================== -->
+      <div class="sheet-layer" id="sheet-reject">
+        <div class="sheet-mask"></div>
+        <div class="sheet">
+          <div class="sheet__grabber"></div>
+          <div class="sheet__head">
+            <span class="sheet__title">拒绝申请</span>
+            <button class="icon-btn" data-close aria-label="关闭">
+              <i data-icon="close" data-size="20"></i>
+            </button>
+          </div>
+          <div class="sheet__body">
+            <div class="banner banner--danger" style="margin-bottom: 12px">
+              <i data-icon="reject" data-size="14"></i>
+              <span>拒绝后流程直接结束，发起人需重新提交。意见必填。</span>
+            </div>
+            <textarea
+              class="textarea"
+              placeholder="请填写拒绝原因（必填）"
+              style="border-color: var(--danger)"
+            ></textarea>
+            <div class="quick-reply">
+              <button class="chip" data-fill="预算超出本季度额度，请拆分后重新提交。">超预算</button>
+              <button class="chip" data-fill="缺少必要的技术评估材料。">材料不全</button>
+              <button class="chip" data-fill="建议改用现有资源，暂不采购。">暂不采购</button>
+            </div>
+          </div>
+          <div class="sheet__foot">
+            <button class="btn btn--ghost" data-close>取消</button>
+            <button
+              class="btn btn--danger"
+              data-toast="已拒绝，流程结束"
+              onclick="setTimeout(function(){ location.href = 'todo.html' }, 1200)"
+            >
+              确认拒绝
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 弹层：更多操作 ==================== -->
+      <div class="sheet-layer" id="sheet-more">
+        <div class="sheet-mask"></div>
+        <div class="sheet">
+          <div class="sheet__grabber"></div>
+          <div class="sheet__head">
+            <span class="sheet__title">更多操作</span>
+            <button class="icon-btn" data-close aria-label="关闭">
+              <i data-icon="close" data-size="20"></i>
+            </button>
+          </div>
+          <div class="sheet__body" style="padding-bottom: 4px">
+            <div class="card card--flush" style="box-shadow: none">
+              <button class="cell cell--tap" style="width: 100%" data-toast="选择转办人">
+                <span class="cell__avatar cell__avatar--gray"><i data-icon="swap" data-size="19"></i></span>
+                <span class="cell__main" style="text-align: left">
+                  <span class="cell__title">转办</span>
+                  <span class="cell__desc">把本任务交给他人处理，自己退出</span>
+                </span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </button>
+              <button class="cell cell--tap" style="width: 100%" data-toast="加签：在当前节点前/后增加审批人">
+                <span class="cell__avatar cell__avatar--gray"><i data-icon="user" data-size="19"></i></span>
+                <span class="cell__main" style="text-align: left">
+                  <span class="cell__title">加签</span>
+                  <span class="cell__desc">当前节点增加一位审批人</span>
+                </span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </button>
+              <button class="cell cell--tap" style="width: 100%" data-toast="退回：选择退回节点">
+                <span class="cell__avatar cell__avatar--gray"><i data-icon="back" data-size="19"></i></span>
+                <span class="cell__main" style="text-align: left">
+                  <span class="cell__title">退回</span>
+                  <span class="cell__desc">退回到之前的某个节点重新处理</span>
+                </span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </button>
+              <button class="cell cell--tap" style="width: 100%" data-toast="已生成分享链接">
+                <span class="cell__avatar cell__avatar--gray"><i data-icon="send" data-size="19"></i></span>
+                <span class="cell__main" style="text-align: left">
+                  <span class="cell__title">分享给同事</span>
+                  <span class="cell__desc">复制链接，在 IM 中发给相关人</span>
+                </span>
+                <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+              </button>
+            </div>
+          </div>
+          <div class="sheet__foot">
+            <button class="btn btn--ghost btn--block" data-close>取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+    <script>
+      // 快捷短语 → 填入最近的一个 textarea
+      document.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-fill]');
+        if (!chip) return;
+        var scope = chip.closest('.sheet__body') || chip.closest('.card__body') || document;
+        var ta = scope.querySelector('textarea');
+        if (ta) ta.value = chip.getAttribute('data-fill');
+      });
+    </script>
+  </body>
+</html>

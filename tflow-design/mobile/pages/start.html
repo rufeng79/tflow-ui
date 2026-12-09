@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>发起流程 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      .start-top {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding: 2px var(--gutter) 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .searchbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: var(--r-pill);
+        background: var(--bg-soft);
+        color: var(--text-3);
+        font-size: var(--fs-base);
+      }
+
+      .recent {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 14px var(--gutter) 16px;
+        scrollbar-width: none;
+      }
+
+      .recent::-webkit-scrollbar {
+        display: none;
+      }
+
+      .recent__item {
+        flex: 0 0 auto;
+        width: 96px;
+        padding: 12px 10px;
+        border-radius: var(--r-md);
+        background: var(--bg-card);
+        box-shadow: var(--shadow-1);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .recent__icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+      }
+
+      .recent__name {
+        font-size: var(--fs-xs);
+        font-weight: 500;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .cat-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 18px 4px 8px;
+        font-size: var(--fs-xs);
+        color: var(--text-3);
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+
+      .flow-cell__icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--r-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        font-size: var(--fs-md);
+        font-weight: 600;
+      }
+
+      .bg-blue {
+        background: #eaf2ff;
+        color: #1668dc;
+      }
+      .bg-teal {
+        background: #e6f7f4;
+        color: #0d9488;
+      }
+      .bg-amber {
+        background: #fff6e6;
+        color: #b45309;
+      }
+      .bg-violet {
+        background: #f1edff;
+        color: #6d48d7;
+      }
+      .bg-rose {
+        background: #ffeff1;
+        color: #c2415a;
+      }
+      .bg-gray {
+        background: var(--bg-fill);
+        color: var(--text-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side"></div>
+        <div class="navbar__title">发起流程</div>
+        <div class="navbar__side navbar__side--right">
+          <button class="icon-btn" onclick="TF.toast('搜索我发起过的流程')" aria-label="搜索">
+            <i data-icon="search" data-size="21"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="start-top">
+        <div class="searchbox" onclick="TF.toast('输入流程名称搜索')">
+          <i data-icon="search" data-size="17"></i>
+          搜索流程名称
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <!-- 最近使用 -->
+        <div class="section-label" style="padding: 14px var(--gutter) 0">最近使用</div>
+        <div class="recent">
+          <a class="recent__item" href="start-form.html">
+            <span class="recent__icon bg-blue"><i data-icon="file" data-size="19"></i></span>
+            <span class="recent__name">采购申请</span>
+          </a>
+          <a class="recent__item" href="start-form.html">
+            <span class="recent__icon bg-amber"><i data-icon="calendar" data-size="19"></i></span>
+            <span class="recent__name">请假申请</span>
+          </a>
+          <a class="recent__item" href="start-form.html">
+            <span class="recent__icon bg-teal"><i data-icon="send" data-size="19"></i></span>
+            <span class="recent__name">差旅报销</span>
+          </a>
+          <a class="recent__item" href="start-form.html">
+            <span class="recent__icon bg-violet"><i data-icon="edit" data-size="19"></i></span>
+            <span class="recent__name">用章申请</span>
+          </a>
+        </div>
+
+        <div style="padding: 0 var(--gutter)">
+          <!-- 行政人事 -->
+          <div class="cat-title"><i data-icon="user" data-size="13"></i>行政人事</div>
+          <div class="card card--flush">
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-amber"><i data-icon="calendar" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">请假申请</span>
+                <span class="cell__desc">部门经理 → 人事备案 · 平均 4 小时</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-teal"><i data-icon="send" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">差旅申请</span>
+                <span class="cell__desc">部门经理 → 行政预审 · 平均 6 小时</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-rose"><i data-icon="user" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">转正申请</span>
+                <span class="cell__desc">直属主管 → 部门经理 → HRBP</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-violet"><i data-icon="building" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">名片印制申请</span>
+                <span class="cell__desc">行政审核 · 平均 1 天</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+          </div>
+
+          <!-- 财务采购 -->
+          <div class="cat-title"><i data-icon="chart" data-size="13"></i>财务采购</div>
+          <div class="card card--flush">
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-blue"><i data-icon="file" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">采购申请</span>
+                <span class="cell__desc">部门经理 → 财务 → 分管副总 · 平均 2 天</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-teal"><i data-icon="chart" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">差旅报销</span>
+                <span class="cell__desc">财务复核 → 出纳付款 · 平均 1 天</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-amber"><i data-icon="send" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">付款申请</span>
+                <span class="cell__desc">财务审核 → 总经理审批 · 平均 3 天</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-gray"><i data-icon="folder" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">借款申请</span>
+                <span class="cell__desc">部门经理 → 财务 · 平均 4 小时</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+          </div>
+
+          <!-- 技术研发 -->
+          <div class="cat-title"><i data-icon="flow" data-size="13"></i>技术研发</div>
+          <div class="card card--flush">
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-blue"><i data-icon="flow" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">需求评审</span>
+                <span class="cell__desc">产品 → 技术负责人 → 测试 · 平均 1 天</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-rose"><i data-icon="edit" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">上线申请</span>
+                <span class="cell__desc">研发自测 → 测试验证 → 运维发布</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+            <a class="cell cell--tap" href="start-form.html">
+              <span class="flow-cell__icon bg-violet"><i data-icon="lock" data-size="20"></i></span>
+              <span class="cell__main">
+                <span class="cell__title">生产权限申请</span>
+                <span class="cell__desc">直属主管 → 安全负责人 · 平均 8 小时</span>
+              </span>
+              <span class="cell__arrow"><i data-icon="right" data-size="16"></i></span>
+            </a>
+          </div>
+
+          <div style="height: 20px"></div>
+        </div>
+      </div>
+
+      <nav data-tabbar="start"></nav>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+  </body>
+</html>

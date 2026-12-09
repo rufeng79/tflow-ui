@@ -1,0 +1,77 @@
+import { history } from '@@/exports';
+import { useQuery } from '@tanstack/react-query';
+import { Button, Dialog, List, NavBar } from 'antd-mobile';
+import { useAuthGuard } from '@/hooks/useAuthGuard';
+import { getCurrentUser, logout } from '@/services/auth';
+import styles from './mine.module.css';
+
+export default function MinePage() {
+  const ready = useAuthGuard();
+
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: getCurrentUser,
+    enabled: ready,
+  });
+
+  if (!ready) return null;
+
+  const initial =
+    user?.displayName?.slice(0, 1) || user?.username?.slice(0, 1) || 'T';
+
+  const handleLogout = async () => {
+    const confirmed = await Dialog.confirm({
+      content: '确定要退出登录吗？',
+      confirmText: '退出',
+      cancelText: '取消',
+    });
+    if (!confirmed) return;
+
+    logout();
+    history.replace('/login');
+  };
+
+  return (
+    <div className="page">
+      <NavBar onBack={() => history.back()}>我的</NavBar>
+
+      <div className="page__body">
+        <div className="card">
+          <div className={styles.userCard}>
+            <div className={styles.avatar}>{initial}</div>
+            <div className={styles.userMain}>
+              <div className={styles.userName}>
+                {user?.displayName || user?.username || '—'}
+              </div>
+              <div className={styles.userMeta}>
+                {user?.username}
+                {user?.email ? ` · ${user.email}` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <List>
+            <List.Item extra={user?.phone || '未绑定'}>手机号</List.Item>
+            <List.Item extra={String(user?.tenantId ?? '—')}>租户</List.Item>
+          </List>
+        </div>
+
+        <div className={styles.logoutWrap}>
+          <Button
+            block
+            color="danger"
+            fill="outline"
+            size="large"
+            onClick={handleLogout}
+          >
+            退出登录
+          </Button>
+        </div>
+
+        <div className={styles.version}>TFlow 移动端 · v0.1.0</div>
+      </div>
+    </div>
+  );
+}

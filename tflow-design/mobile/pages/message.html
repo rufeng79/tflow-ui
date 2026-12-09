@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>消息 · TFlow</title>
+    <link rel="icon" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <style>
+      .msg-top {
+        flex: 0 0 auto;
+        background: var(--bg-card);
+        padding: 2px var(--gutter) 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .msg {
+        display: flex;
+        gap: 12px;
+        padding: 14px var(--gutter);
+        background: var(--bg-card);
+        position: relative;
+      }
+
+      .msg + .msg::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 58px;
+        right: 0;
+        height: 1px;
+        background: var(--line);
+        transform: scaleY(0.5);
+      }
+
+      .msg:active {
+        background: var(--bg-soft);
+      }
+
+      .msg__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        margin-top: 2px;
+      }
+
+      .msg__main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .msg__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .msg__title {
+        font-size: var(--fs-base);
+        font-weight: 500;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .msg__time {
+        flex: 0 0 auto;
+        font-size: var(--fs-cap);
+        color: var(--text-3);
+      }
+
+      .msg__desc {
+        margin-top: 4px;
+        font-size: var(--fs-sm);
+        color: var(--text-3);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .msg__foot {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .unread-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--danger);
+        flex: 0 0 auto;
+        margin-top: 6px;
+      }
+
+      .msg.is-read .msg__title {
+        font-weight: 400;
+        color: var(--text-2);
+      }
+
+      .pane {
+        display: none;
+      }
+
+      .pane.is-active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <div data-statusbar></div>
+
+      <div class="navbar">
+        <div class="navbar__side"></div>
+        <div class="navbar__title">消息</div>
+        <div class="navbar__side navbar__side--right">
+          <button class="btn btn--text" onclick="TF.toast('已全部标记为已读', 'success')">全部已读</button>
+        </div>
+      </div>
+
+      <div class="msg-top">
+        <div class="segmented" id="seg">
+          <button class="segmented__item is-active" data-pane="all">全部<span class="count">7</span></button>
+          <button class="segmented__item" data-pane="todo">待办<span class="count">3</span></button>
+          <button class="segmented__item" data-pane="cc">抄送<span class="count">2</span></button>
+          <button class="segmented__item" data-pane="sys">系统</button>
+        </div>
+      </div>
+
+      <div class="screen-body" style="padding-bottom: 20px">
+        <!-- ============ 全部 ============ -->
+        <div class="pane is-active" data-pane="all">
+          <div class="section-label" style="padding: 14px var(--gutter) 6px">今天</div>
+          <div class="card card--flush" style="margin: 0 var(--gutter)">
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-blue"><i data-icon="todo" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">新待办：采购申请 · 服务器扩容</span>
+                  <span class="msg__time">10:24</span>
+                </span>
+                <span class="msg__desc">张伟 提交的采购申请已到达「部门经理审批」，请在 24 小时内处理。</span>
+                <span class="msg__foot"><span class="tag tag--warning">待处理</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-teal"><i data-icon="send" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">抄送：差旅报销 · 深圳客户拜访</span>
+                  <span class="msg__time">09:50</span>
+                </span>
+                <span class="msg__desc">陈明 把该流程抄送给你，可查看但无需处理。</span>
+                <span class="msg__foot"><span class="tag tag--neutral">抄送</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-green"><i data-icon="checkCircle" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">你发起的「显示器采购」已通过</span>
+                  <span class="msg__time">08:12</span>
+                </span>
+                <span class="msg__desc">全部 3 个节点审批通过，流程已结束并归档。</span>
+                <span class="msg__foot"><span class="tag tag--success">已通过</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+          </div>
+
+          <div class="section-label" style="padding: 18px var(--gutter) 6px">更早</div>
+          <div class="card card--flush" style="margin: 0 var(--gutter)">
+            <a class="msg is-read" href="detail.html">
+              <span class="msg__icon bg-rose"><i data-icon="xCircle" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">你发起的「外出申请」被驳回</span>
+                  <span class="msg__time">昨天 15:12</span>
+                </span>
+                <span class="msg__desc">财务复核 李静：缺少行程单，请补充后重新提交。</span>
+              </span>
+            </a>
+            <a class="msg is-read" href="javascript:void(0)">
+              <span class="msg__icon bg-gray"><i data-icon="setting" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">系统维护通知</span>
+                  <span class="msg__time">11-29</span>
+                </span>
+                <span class="msg__desc">12-05 02:00 - 04:00 进行数据库升级，期间流程审批暂停，请提前处理待办。</span>
+                <span class="msg__foot"><span class="tag tag--neutral">系统</span></span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============ 待办 ============ -->
+        <div class="pane" data-pane="todo">
+          <div class="card card--flush" style="margin: 14px var(--gutter) 0">
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-blue"><i data-icon="todo" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">新待办：采购申请 · 服务器扩容</span>
+                  <span class="msg__time">10:24</span>
+                </span>
+                <span class="msg__desc">张伟 提交的采购申请已到达「部门经理审批」。</span>
+                <span class="msg__foot"><span class="tag tag--warning">待处理</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-amber"><i data-icon="clock" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">催办：用章申请 · 销售合同盖章</span>
+                  <span class="msg__time">09:42</span>
+                </span>
+                <span class="msg__desc">距离超时还剩 2 小时，发起人已催办 1 次。</span>
+                <span class="msg__foot"><span class="tag tag--danger">即将超时</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-blue"><i data-icon="todo" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">新待办：入职审批 · 后端工程师</span>
+                  <span class="msg__time">08:15</span>
+                </span>
+                <span class="msg__desc">王芳 提交的入职审批已到达「用人部门确认」。</span>
+                <span class="msg__foot"><span class="tag tag--info">本人自审</span></span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============ 抄送 ============ -->
+        <div class="pane" data-pane="cc">
+          <div class="card card--flush" style="margin: 14px var(--gutter) 0">
+            <a class="msg" href="detail.html">
+              <span class="msg__icon bg-teal"><i data-icon="send" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">抄送：差旅报销 · 深圳客户拜访</span>
+                  <span class="msg__time">09:50</span>
+                </span>
+                <span class="msg__desc">陈明 把该流程抄送给你，可查看但无需处理。</span>
+                <span class="msg__foot"><span class="tag tag--neutral">抄送</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+            <a class="msg is-read" href="detail.html">
+              <span class="msg__icon bg-teal"><i data-icon="send" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">抄送：合同审批 · 年度框架协议</span>
+                  <span class="msg__time">11-30</span>
+                </span>
+                <span class="msg__desc">王芳 把该流程抄送给你。</span>
+                <span class="msg__foot"><span class="tag tag--neutral">抄送</span></span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============ 系统 ============ -->
+        <div class="pane" data-pane="sys">
+          <div class="card card--flush" style="margin: 14px var(--gutter) 0">
+            <a class="msg is-read" href="javascript:void(0)">
+              <span class="msg__icon bg-gray"><i data-icon="setting" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">系统维护通知</span>
+                  <span class="msg__time">11-29</span>
+                </span>
+                <span class="msg__desc">12-05 02:00 - 04:00 进行数据库升级，期间流程审批暂停。</span>
+              </span>
+            </a>
+            <a class="msg" href="javascript:void(0)">
+              <span class="msg__icon bg-blue"><i data-icon="bell" data-size="19"></i></span>
+              <span class="msg__main">
+                <span class="msg__head">
+                  <span class="msg__title">新流程上线：生产权限申请</span>
+                  <span class="msg__time">11-28</span>
+                </span>
+                <span class="msg__desc">「生产权限申请」流程已发布 v1，可在发起页使用。</span>
+                <span class="msg__foot"><span class="tag tag--info">新功能</span></span>
+              </span>
+              <span class="unread-dot"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <nav data-tabbar="message"></nav>
+    </div>
+
+    <script src="../assets/ui.js"></script>
+    <style>
+      .bg-blue {
+        background: #eaf2ff;
+        color: #1668dc;
+      }
+      .bg-teal {
+        background: #e6f7f4;
+        color: #0d9488;
+      }
+      .bg-amber {
+        background: #fff6e6;
+        color: #b45309;
+      }
+      .bg-rose {
+        background: #ffeff1;
+        color: #c2415a;
+      }
+      .bg-green {
+        background: #ecfdf3;
+        color: #16a34a;
+      }
+      .bg-gray {
+        background: var(--bg-fill);
+        color: var(--text-2);
+      }
+    </style>
+    <script>
+      document.querySelectorAll('#seg .segmented__item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#seg .segmented__item').forEach(function (b) {
+            b.classList.remove('is-active');
+          });
+          btn.classList.add('is-active');
+          var key = btn.getAttribute('data-pane');
+          document.querySelectorAll('.pane').forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-pane') === key);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

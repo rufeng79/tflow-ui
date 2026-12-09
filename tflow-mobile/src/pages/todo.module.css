@@ -1,0 +1,37 @@
+.navbar {
+  background: var(--bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+  background: var(--bg-card);
+  position: sticky;
+  top: 45px;
+  z-index: 19;
+}
+
+.mine {
+  font-size: 14px;
+  color: var(--brand-500);
+  padding-right: 4px;
+}
+
+.list {
+  padding: 12px var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 60vh;
+}
+
+.center {
+  padding: 60px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 13px;
+}

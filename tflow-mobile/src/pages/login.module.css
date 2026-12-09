@@ -1,0 +1,78 @@
+.wrap {
+  min-height: 100vh;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.brand {
+  padding: 88px var(--gutter) 0;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: block;
+}
+
+.title {
+  margin: 18px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.form {
+  margin-top: 28px;
+  padding: 0 var(--gutter);
+}
+
+/* 表单不铺背景，整页白底，只留字段间的细分隔线 */
+.form :global(.adm-list-body) {
+  border-top: none;
+  border-bottom: none;
+  background: transparent;
+}
+
+.form :global(.adm-list-item) {
+  padding-left: 0;
+}
+
+.form :global(.adm-list-item-content) {
+  border-bottom: 1px solid var(--line);
+  padding-right: 0;
+}
+
+/* Form 的 footer 默认左右各 12px，这里对齐到统一的 16 */
+.form :global(.adm-form-footer) {
+  padding: 0;
+}
+
+.submit {
+  margin-top: 32px;
+  border-radius: var(--r-md);
+}
+
+.hint {
+  margin: 14px 0 0;
+  padding: 0 var(--gutter);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-3);
+}
+
+.footer {
+  margin-top: auto;
+  padding: 24px 0 calc(20px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-4);
+}
