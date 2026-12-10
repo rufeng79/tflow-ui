@@ -9,7 +9,7 @@ const NAV = [
   { path: '/about', label: '关于' },
 ];
 
-const REPO_URL = 'https://gitee.com/gulou123/tjava-admin-template';
+const REPO_URL = 'https://gitee.com/rufeng79/tflow-ui';
 
 export default function Layout() {
   const { pathname } = useLocation();

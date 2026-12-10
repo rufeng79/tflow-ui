@@ -3,7 +3,7 @@
   "version": "6.0.2",
   "private": true,
   "description": "TFlow —— 流程与表单一体化平台",
-  "repository": "git@gitee.com:gulou123/tjava-admin-template.git",
+  "repository": "https://gitee.com/rufeng79/tflow-ui",
   "scripts": {
     "analyze": "cross-env ANALYZE=1 max build",
     "build": "max build",

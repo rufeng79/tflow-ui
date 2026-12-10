@@ -148,7 +148,7 @@ export default function About() {
         <p>代码、建表脚本、分片规则都在仓库里，欢迎提 issue。</p>
         <a
           className={styles.repoBtn}
-          href="https://gitee.com/gulou123/tjava-admin-template"
+          href="https://gitee.com/rufeng79/tflow-ui"
           target="_blank"
           rel="noopener noreferrer"
         >

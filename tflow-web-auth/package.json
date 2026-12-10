@@ -3,7 +3,7 @@
   "version": "6.0.2",
   "private": true,
   "description": "TFlow 登录与认证应用",
-  "repository": "git@gitee.com:gulou123/tjava-admin-template.git",
+  "repository": "https://gitee.com/rufeng79/tflow-ui",
   "scripts": {
     "build": "max build",
     "dev": "cross-env UMI_ENV=dev MOCK=none max dev --port 8001",
