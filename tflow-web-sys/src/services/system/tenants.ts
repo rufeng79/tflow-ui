@@ -72,14 +72,15 @@ export async function createTenant(
   body: TenantPayload,
   options?: { [key: string]: any },
 ) {
-  return request<{ success: boolean; data?: Sys.Tenant }>(
-    '/api/sys-server/tenant',
-    {
-      method: 'POST',
-      data: body,
-      ...(options || {}),
-    },
-  );
+  return request<{
+    success: boolean;
+    /** 创建成功时带回自动创建的管理员账号与初始密码明文 */
+    data?: Sys.Tenant & { adminUsername?: string; adminPassword?: string };
+  }>('/api/sys-server/tenant', {
+    method: 'POST',
+    data: body,
+    ...(options || {}),
+  });
 }
 
 /** PUT /api/sys-server/tenant/:id — 更新商户 */

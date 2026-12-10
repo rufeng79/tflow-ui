@@ -1163,6 +1163,11 @@ export default {
   'pages.system.common.saveSuccess': 'Saved successfully',
   'pages.system.common.more': 'More',
   'pages.system.common.deleteConfirm': 'Are you sure you want to delete it?',
+  'pages.system.passwordResult.gotIt': 'Got it',
+  'pages.system.passwordResult.username': 'Username',
+  'pages.system.passwordResult.password': 'Password',
+  'pages.system.passwordResult.tip':
+    'This password is shown only once. Copy and store it safely.',
   'pages.system.common.removeConfirm': 'Are you sure you want to remove it?',
   // Shared by the batch-import dialog (dept / position / user / menu)
   'pages.system.import.success': 'Import finished',
@@ -1264,6 +1269,9 @@ export default {
   'pages.system.user.post': 'Post',
   'pages.system.user.extraRole': 'Extra Roles',
   'pages.system.user.createUser': 'New User',
+  'pages.system.user.createSuccessTitle': 'User created',
+  'pages.system.user.createCredentialTip':
+    'The initial password has been generated. Save the credentials below.',
   'pages.system.user.editUser': 'Edit User',
   'pages.system.user.bindPost': 'Assign Post',
   'pages.system.user.bindExtraRole': 'Extra Roles',
@@ -1438,6 +1446,9 @@ export default {
   'pages.system.tenant.expireTime': 'Expiration Date',
   'pages.system.tenant.expireTimePlaceholder': 'Leave empty for no expiration',
   'pages.system.tenant.createTenant': 'New Merchant',
+  'pages.system.tenant.createSuccessTitle': 'Merchant created',
+  'pages.system.tenant.adminCredentialTip':
+    'The admin account has been created. Save the credentials below.',
   'pages.system.tenant.editTenant': 'Edit Merchant',
   'pages.system.tenant.import': 'Import',
   'pages.system.tenant.export': 'Export',

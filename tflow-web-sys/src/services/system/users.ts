@@ -69,7 +69,11 @@ export async function createUser(
   },
   options?: { [key: string]: any },
 ) {
-  return request<{ success: boolean; data?: Sys.User }>('/api/sys-server/user', {
+  return request<{
+    success: boolean;
+    /** 创建成功时 data.password 是本次生成的初始密码明文 */
+    data?: Sys.User & { password?: string };
+  }>('/api/sys-server/user', {
     method: 'POST',
     data: body,
     ...(options || {}),

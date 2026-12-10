@@ -27,6 +27,8 @@ import {
   updateTenant,
 } from '@/services/system/tenants';
 import ImportExcelModal from '../components/ImportExcelModal';
+import type { PasswordResult } from '../components/PasswordResultModal';
+import PasswordResultModal from '../components/PasswordResultModal';
 import { formatDateTime } from '../utils';
 
 /** 商户状态：1 正常 0 禁用 -1 注销 */
@@ -63,6 +65,12 @@ type TenantFormValues = Omit<
   'expireTime' | 'createTime' | 'updateTime'
 > & {
   expireTime?: dayjs.Dayjs;
+};
+
+/** 弹框里除了账号密码，还要带上当前场景的文案 */
+type PasswordPrompt = PasswordResult & {
+  title: string;
+  description: string;
 };
 
 /** 商户表单字段（新建 / 编辑共用） */
@@ -184,6 +192,9 @@ const Tenant: React.FC = () => {
   const [editOpen, setEditOpen] = useState(false);
   /** 「批量导入商户」弹窗 */
   const [importOpen, setImportOpen] = useState(false);
+  /** 创建商户成功后的一次性管理员密码弹窗 */
+  const [passwordPrompt, setPasswordPrompt] = useState<PasswordPrompt>();
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   /** 导出商户（后端生成 xlsx，列与导入模板一致） */
   const handleExport = async () => {
@@ -516,6 +527,21 @@ const Tenant: React.FC = () => {
                 defaultMessage: '创建成功',
               }),
             );
+            if (res.data?.adminPassword) {
+              setPasswordPrompt({
+                username: res.data.adminUsername ?? 'admin',
+                password: res.data.adminPassword,
+                title: intl.formatMessage({
+                  id: 'pages.system.tenant.createSuccessTitle',
+                  defaultMessage: '商户创建成功',
+                }),
+                description: intl.formatMessage({
+                  id: 'pages.system.tenant.adminCredentialTip',
+                  defaultMessage: '管理员账号已创建，请保存以下登录信息。',
+                }),
+              });
+              setPasswordOpen(true);
+            }
             actionRef.current?.reload();
             return true;
           }
@@ -600,6 +626,14 @@ const Tenant: React.FC = () => {
         })}
         upload={importTenants}
         downloadTemplate={downloadTenantImportTemplate}
+      />
+
+      <PasswordResultModal
+        open={passwordOpen}
+        title={passwordPrompt?.title}
+        description={passwordPrompt?.description}
+        result={passwordPrompt}
+        onClose={() => setPasswordOpen(false)}
       />
     </PageContainer>
   );

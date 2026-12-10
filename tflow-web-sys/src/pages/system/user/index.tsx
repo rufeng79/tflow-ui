@@ -2,19 +2,19 @@ import {
   DownloadOutlined,
   PlusOutlined,
   UploadOutlined,
-} from '@ant-design/icons';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
+} from "@ant-design/icons";
+import type { ActionType, ProColumns } from "@ant-design/pro-components";
 import {
   ModalForm,
   PageContainer,
   ProFormSelect,
   ProFormText,
   ProTable,
-} from '@ant-design/pro-components';
-import { Access, FormattedMessage, useAccess, useIntl } from '@umijs/max';
-import { App, Button, Tag } from 'antd';
-import dayjs from 'dayjs';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+} from "@ant-design/pro-components";
+import { Access, FormattedMessage, useAccess, useIntl } from "@umijs/max";
+import { App, Button, Tag } from "antd";
+import dayjs from "dayjs";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   createUser,
   downloadUserImportTemplate,
@@ -24,13 +24,21 @@ import {
   listUsers,
   resetUserPassword,
   updateUser,
-} from '@/services/system/users';
-import AdminUnbindMfaModal from '../components/AdminUnbindMfaModal';
-import ImportExcelModal from '../components/ImportExcelModal';
-import UserExtraRoleDrawer from '../components/UserExtraRoleDrawer';
-import UserMoreActions from '../components/UserMoreActions';
-import UserPostDrawer from '../components/UserPostDrawer';
-import { formatDateTime } from '../utils';
+} from "@/services/system/users";
+import AdminUnbindMfaModal from "../components/AdminUnbindMfaModal";
+import ImportExcelModal from "../components/ImportExcelModal";
+import type { PasswordResult } from "../components/PasswordResultModal";
+import PasswordResultModal from "../components/PasswordResultModal";
+import UserExtraRoleDrawer from "../components/UserExtraRoleDrawer";
+import UserMoreActions from "../components/UserMoreActions";
+import UserPostDrawer from "../components/UserPostDrawer";
+import { formatDateTime } from "../utils";
+
+/** 弹框里除了账号密码，还要带上当前场景的文案 */
+type PasswordPrompt = PasswordResult & {
+  title: string;
+  description: string;
+};
 
 const User: React.FC = () => {
   const intl = useIntl();
@@ -52,6 +60,9 @@ const User: React.FC = () => {
   const [extraRoleOpen, setExtraRoleOpen] = useState(false);
   /** 「批量导入用户」弹窗 */
   const [importOpen, setImportOpen] = useState(false);
+  /** 创建 / 重置密码成功后的一次性密码弹窗 */
+  const [passwordPrompt, setPasswordPrompt] = useState<PasswordPrompt>();
+  const [passwordOpen, setPasswordOpen] = useState(false);
   /** 「解绑 MFA」弹框的目标用户 */
   const [unbindMfaTarget, setUnbindMfaTarget] = useState<Sys.User>();
 
@@ -59,17 +70,32 @@ const User: React.FC = () => {
     listAllUsers().then((res) => setAllUsers(res?.data ?? []));
   }, []);
 
-  /** 重置密码：只调接口，成功后提示 */
+  /** 重置密码：成功后弹框展示新密码 */
   const handleResetPassword = async (record: Sys.User) => {
     try {
       const res = await resetUserPassword(record.id);
       if (res?.success) {
         message.success(
           intl.formatMessage({
-            id: 'pages.system.user.resetPwdSuccess',
-            defaultMessage: '密码已重置',
-          }),
+            id: "pages.system.user.resetPwdSuccess",
+            defaultMessage: "密码已重置",
+          })
         );
+        if (res.data?.password) {
+          setPasswordPrompt({
+            username: res.data.username,
+            password: res.data.password,
+            title: intl.formatMessage({
+              id: "pages.system.user.resetPwdSuccess",
+              defaultMessage: "密码已重置",
+            }),
+            description: intl.formatMessage({
+              id: "pages.system.user.resetPwdCredentialTip",
+              defaultMessage: "新密码已生成，请保存以下登录信息。",
+            }),
+          });
+          setPasswordOpen(true);
+        }
       }
     } catch {
       // 错误已由全局 requestErrorConfig 提示
@@ -85,7 +111,7 @@ const User: React.FC = () => {
           value: u.id,
           label: `${u.displayName} (${u.username})`,
         })),
-    [allUsers, editing],
+    [allUsers, editing]
   );
 
   /** 导出用户（后端生成 xlsx，列与导入模板一致） */
@@ -93,16 +119,16 @@ const User: React.FC = () => {
     try {
       const blob = await exportUsers();
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = `users-${dayjs().format('YYYYMMDD')}.xlsx`;
+      link.download = `users-${dayjs().format("YYYYMMDD")}.xlsx`;
       link.click();
       URL.revokeObjectURL(url);
       message.success(
         intl.formatMessage({
-          id: 'pages.system.user.exportSuccess',
-          defaultMessage: '导出成功',
-        }),
+          id: "pages.system.user.exportSuccess",
+          defaultMessage: "导出成功",
+        })
       );
     } catch {
       // 全局 errorHandler 已经弹过 toast
@@ -111,97 +137,97 @@ const User: React.FC = () => {
 
   const columns: ProColumns<Sys.User>[] = [
     {
-      title: 'ID',
-      dataIndex: 'id',
+      title: "ID",
+      dataIndex: "id",
       width: 60,
       search: false,
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.username',
-        defaultMessage: '用户名',
+        id: "pages.system.user.username",
+        defaultMessage: "用户名",
       }),
-      dataIndex: 'username',
+      dataIndex: "username",
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.displayName',
-        defaultMessage: '姓名',
+        id: "pages.system.user.displayName",
+        defaultMessage: "姓名",
       }),
-      dataIndex: 'displayName',
+      dataIndex: "displayName",
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.email',
-        defaultMessage: '邮箱',
+        id: "pages.system.user.email",
+        defaultMessage: "邮箱",
       }),
-      dataIndex: 'email',
+      dataIndex: "email",
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.dept',
-        defaultMessage: '所属部门',
+        id: "pages.system.user.dept",
+        defaultMessage: "所属部门",
       }),
-      dataIndex: 'deptId',
+      dataIndex: "deptId",
       // 部门取「默认岗位」的部门，只读：要改部门请到分配岗位里调整默认岗位
       search: false,
       render: (_, record) =>
         record.deptName ? (
           record.deptName
         ) : (
-          <span style={{ color: '#999' }}>-</span>
+          <span style={{ color: "#999" }}>-</span>
         ),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.leader',
-        defaultMessage: '直属上级',
+        id: "pages.system.user.leader",
+        defaultMessage: "直属上级",
       }),
-      dataIndex: 'leaderId',
-      valueType: 'select',
+      dataIndex: "leaderId",
+      valueType: "select",
       fieldProps: { options: leaderOptions, showSearch: true },
       render: (_, record) =>
         record.leaderName ? (
           record.leaderName
         ) : (
-          <span style={{ color: '#999' }}>-</span>
+          <span style={{ color: "#999" }}>-</span>
         ),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.post',
-        defaultMessage: '岗位',
+        id: "pages.system.user.post",
+        defaultMessage: "岗位",
       }),
-      dataIndex: 'postNames',
+      dataIndex: "postNames",
       search: false,
       render: (_, record) =>
         record.postNames ? (
           record.postNames
         ) : (
-          <span style={{ color: '#999' }}>-</span>
+          <span style={{ color: "#999" }}>-</span>
         ),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.user.extraRole',
-        defaultMessage: '额外角色',
+        id: "pages.system.user.extraRole",
+        defaultMessage: "额外角色",
       }),
-      dataIndex: 'extraRoleNames',
+      dataIndex: "extraRoleNames",
       search: false,
       render: (_, record) =>
         record.extraRoleNames ? (
           record.extraRoleNames
         ) : (
-          <span style={{ color: '#999' }}>-</span>
+          <span style={{ color: "#999" }}>-</span>
         ),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.common.status',
-        defaultMessage: '状态',
+        id: "pages.system.common.status",
+        defaultMessage: "状态",
       }),
-      dataIndex: 'status',
-      valueType: 'select',
+      dataIndex: "status",
+      valueType: "select",
       valueEnum: {
           1: {
           text: intl.formatMessage({
@@ -222,36 +248,36 @@ const User: React.FC = () => {
         record.status === 1 ? (
           <Tag color="green">
             {intl.formatMessage({
-              id: 'pages.system.common.enabled',
-              defaultMessage: '启用',
+              id: "pages.system.common.enabled",
+              defaultMessage: "启用",
             })}
           </Tag>
         ) : (
           <Tag color="default">
             {intl.formatMessage({
-              id: 'pages.system.common.disabled',
-              defaultMessage: '禁用',
+              id: "pages.system.common.disabled",
+              defaultMessage: "禁用",
             })}
           </Tag>
         ),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.common.createTime',
-        defaultMessage: '创建时间',
+        id: "pages.system.common.createTime",
+        defaultMessage: "创建时间",
       }),
-      dataIndex: 'createTime',
-      valueType: 'dateTime',
+      dataIndex: "createTime",
+      valueType: "dateTime",
       search: false,
       width: 170,
       render: (_, record) => formatDateTime(record.createTime),
     },
     {
       title: intl.formatMessage({
-        id: 'pages.system.common.actions',
-        defaultMessage: '操作',
+        id: "pages.system.common.actions",
+        defaultMessage: "操作",
       }),
-      valueType: 'option',
+      valueType: "option",
       width: 160,
       render: (_, record) => [
         <Access key="edit" accessible={access.canUserBtnUpdate}>
@@ -262,8 +288,8 @@ const User: React.FC = () => {
             }}
           >
             {intl.formatMessage({
-              id: 'pages.system.common.edit',
-              defaultMessage: '编辑',
+              id: "pages.system.common.edit",
+              defaultMessage: "编辑",
             })}
           </a>
         </Access>,
@@ -295,12 +321,12 @@ const User: React.FC = () => {
     >
       <ProTable<Sys.User>
         headerTitle={intl.formatMessage({
-          id: 'pages.system.user.title',
-          defaultMessage: '用户列表',
+          id: "pages.system.user.title",
+          defaultMessage: "用户列表",
         })}
         actionRef={actionRef}
         rowKey="id"
-        search={{ labelWidth: 'auto' }}
+        search={{ labelWidth: "auto" }}
         columns={columns}
         request={async (params) => {
           const res = await listUsers({
@@ -312,7 +338,7 @@ const User: React.FC = () => {
             status:
               params.status === undefined ? undefined : Number(params.status),
             leaderId:
-              params.leaderId === undefined || params.leaderId === ''
+              params.leaderId === undefined || params.leaderId === ""
                 ? undefined
                 : Number(params.leaderId),
           });
@@ -331,8 +357,8 @@ const User: React.FC = () => {
               onClick={() => setCreateOpen(true)}
             >
               {intl.formatMessage({
-                id: 'pages.system.user.createUser',
-                defaultMessage: '新建用户',
+                id: "pages.system.user.createUser",
+                defaultMessage: "新建用户",
               })}
             </Button>
           </Access>,
@@ -342,16 +368,16 @@ const User: React.FC = () => {
               onClick={() => setImportOpen(true)}
             >
               {intl.formatMessage({
-                id: 'pages.system.user.import',
-                defaultMessage: '导入',
+                id: "pages.system.user.import",
+                defaultMessage: "导入",
               })}
             </Button>
           </Access>,
           <Access key="export" accessible={access.canUserBtnExport}>
             <Button icon={<DownloadOutlined />} onClick={handleExport}>
               {intl.formatMessage({
-                id: 'pages.system.user.export',
-                defaultMessage: '导出',
+                id: "pages.system.user.export",
+                defaultMessage: "导出",
               })}
             </Button>
           </Access>,
@@ -360,8 +386,8 @@ const User: React.FC = () => {
 
       <ModalForm<Sys.User>
         title={intl.formatMessage({
-          id: 'pages.system.user.createUser',
-          defaultMessage: '新建用户',
+          id: "pages.system.user.createUser",
+          defaultMessage: "新建用户",
         })}
         open={createOpen}
         onOpenChange={setCreateOpen}
@@ -377,10 +403,25 @@ const User: React.FC = () => {
           if (res?.success) {
             message.success(
               intl.formatMessage({
-                id: 'pages.system.common.createSuccess',
-                defaultMessage: '创建成功',
-              }),
+                id: "pages.system.common.createSuccess",
+                defaultMessage: "创建成功",
+              })
             );
+            if (res.data?.password) {
+              setPasswordPrompt({
+                username: res.data.username,
+                password: res.data.password,
+                title: intl.formatMessage({
+                  id: "pages.system.user.createSuccessTitle",
+                  defaultMessage: "用户创建成功",
+                }),
+                description: intl.formatMessage({
+                  id: "pages.system.user.createCredentialTip",
+                  defaultMessage: "初始密码已生成，请保存以下登录信息。",
+                }),
+              });
+              setPasswordOpen(true);
+            }
             actionRef.current?.reload();
             return true;
           }
@@ -390,32 +431,32 @@ const User: React.FC = () => {
         <ProFormText
           name="username"
           label={intl.formatMessage({
-            id: 'pages.system.user.username',
-            defaultMessage: '用户名',
+            id: "pages.system.user.username",
+            defaultMessage: "用户名",
           })}
           rules={[{ required: true }]}
         />
         <ProFormText
           name="displayName"
           label={intl.formatMessage({
-            id: 'pages.system.user.displayName',
-            defaultMessage: '姓名',
+            id: "pages.system.user.displayName",
+            defaultMessage: "姓名",
           })}
           rules={[{ required: true }]}
         />
         <ProFormText
           name="email"
           label={intl.formatMessage({
-            id: 'pages.system.user.email',
-            defaultMessage: '邮箱',
+            id: "pages.system.user.email",
+            defaultMessage: "邮箱",
           })}
-          rules={[{ type: 'email', required: true }]}
+          rules={[{ type: "email", required: true }]}
         />
         <ProFormSelect
           name="leaderId"
           label={intl.formatMessage({
-            id: 'pages.system.user.leader',
-            defaultMessage: '直属上级',
+            id: "pages.system.user.leader",
+            defaultMessage: "直属上级",
           })}
           options={leaderOptions}
           fieldProps={{ showSearch: true }}
@@ -423,22 +464,22 @@ const User: React.FC = () => {
         <ProFormSelect
           name="status"
           label={intl.formatMessage({
-            id: 'pages.system.common.status',
-            defaultMessage: '状态',
+            id: "pages.system.common.status",
+            defaultMessage: "状态",
           })}
           options={[
             {
               value: 1,
               label: intl.formatMessage({
-                id: 'pages.system.common.enabled',
-                defaultMessage: '启用',
+                id: "pages.system.common.enabled",
+                defaultMessage: "启用",
               }),
             },
             {
               value: 0,
               label: intl.formatMessage({
-                id: 'pages.system.common.disabled',
-                defaultMessage: '禁用',
+                id: "pages.system.common.disabled",
+                defaultMessage: "禁用",
               }),
             },
           ]}
@@ -448,8 +489,8 @@ const User: React.FC = () => {
 
       <ModalForm<Sys.User>
         title={intl.formatMessage({
-          id: 'pages.system.user.editUser',
-          defaultMessage: '编辑用户',
+          id: "pages.system.user.editUser",
+          defaultMessage: "编辑用户",
         })}
         open={editOpen}
         onOpenChange={(open) => {
@@ -470,9 +511,9 @@ const User: React.FC = () => {
           if (res?.success) {
             message.success(
               intl.formatMessage({
-                id: 'pages.system.common.updateSuccess',
-                defaultMessage: '更新成功',
-              }),
+                id: "pages.system.common.updateSuccess",
+                defaultMessage: "更新成功",
+              })
             );
             actionRef.current?.reload();
             return true;
@@ -483,32 +524,32 @@ const User: React.FC = () => {
         <ProFormText
           name="username"
           label={intl.formatMessage({
-            id: 'pages.system.user.username',
-            defaultMessage: '用户名',
+            id: "pages.system.user.username",
+            defaultMessage: "用户名",
           })}
           rules={[{ required: true }]}
         />
         <ProFormText
           name="displayName"
           label={intl.formatMessage({
-            id: 'pages.system.user.displayName',
-            defaultMessage: '姓名',
+            id: "pages.system.user.displayName",
+            defaultMessage: "姓名",
           })}
           rules={[{ required: true }]}
         />
         <ProFormText
           name="email"
           label={intl.formatMessage({
-            id: 'pages.system.user.email',
-            defaultMessage: '邮箱',
+            id: "pages.system.user.email",
+            defaultMessage: "邮箱",
           })}
-          rules={[{ type: 'email', required: true }]}
+          rules={[{ type: "email", required: true }]}
         />
         <ProFormSelect
           name="leaderId"
           label={intl.formatMessage({
-            id: 'pages.system.user.leader',
-            defaultMessage: '直属上级',
+            id: "pages.system.user.leader",
+            defaultMessage: "直属上级",
           })}
           options={leaderOptions}
           fieldProps={{ showSearch: true }}
@@ -516,22 +557,22 @@ const User: React.FC = () => {
         <ProFormSelect
           name="status"
           label={intl.formatMessage({
-            id: 'pages.system.common.status',
-            defaultMessage: '状态',
+            id: "pages.system.common.status",
+            defaultMessage: "状态",
           })}
           options={[
             {
               value: 1,
               label: intl.formatMessage({
-                id: 'pages.system.common.enabled',
-                defaultMessage: '启用',
+                id: "pages.system.common.enabled",
+                defaultMessage: "启用",
               }),
             },
             {
               value: 0,
               label: intl.formatMessage({
-                id: 'pages.system.common.disabled',
-                defaultMessage: '禁用',
+                id: "pages.system.common.disabled",
+                defaultMessage: "禁用",
               }),
             },
           ]}
@@ -555,23 +596,22 @@ const User: React.FC = () => {
         onOpenChange={setImportOpen}
         onSuccess={() => actionRef.current?.reload()}
         title={intl.formatMessage({
-          id: 'pages.system.user.importTitle',
-          defaultMessage: '批量导入用户',
+          id: "pages.system.user.importTitle",
+          defaultMessage: "批量导入用户",
         })}
         templateFileName="users-import-template.xlsx"
         codeLabel={intl.formatMessage({
-          id: 'pages.system.user.username',
-          defaultMessage: '用户名',
+          id: "pages.system.user.username",
+          defaultMessage: "用户名",
         })}
         formatHint={intl.formatMessage({
-          id: 'pages.system.user.importFormatHint',
+          id: "pages.system.user.importFormatHint",
           defaultMessage:
-            '列顺序：用户名 | 姓名 | 邮箱 | 所属部门编码 | 岗位编码 | 直属上级用户名 | 状态。用户名全局唯一；所属部门编码必填，岗位编码、直属上级用户名留空表示没有，填了则必须是已存在的编码；岗位可填多个，逗号分隔。状态填 启用 / 禁用。',
+            "列顺序：用户名 | 姓名 | 邮箱 | 所属部门编码 | 岗位编码 | 直属上级用户名 | 状态。用户名全局唯一；所属部门编码必填，岗位编码、直属上级用户名留空表示没有，填了则必须是已存在的编码；岗位可填多个，逗号分隔。状态填 启用 / 禁用。",
         })}
         upload={importUsers}
         downloadTemplate={downloadUserImportTemplate}
       />
-
       {unbindMfaTarget ? (
         <AdminUnbindMfaModal
           open
@@ -580,6 +620,14 @@ const User: React.FC = () => {
           onSuccess={() => actionRef.current?.reload()}
         />
       ) : null}
+
+      <PasswordResultModal
+        open={passwordOpen}
+        title={passwordPrompt?.title}
+        description={passwordPrompt?.description}
+        result={passwordPrompt}
+        onClose={() => setPasswordOpen(false)}
+      />
     </PageContainer>
   );
 };

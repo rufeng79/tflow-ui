@@ -1102,7 +1102,8 @@ export default {
       createTime: now(),
     };
     userStore.push(row);
-    res.send({ success: true, data: row });
+    // 初始密码只随本次响应返回，不落库
+    res.send({ success: true, data: { ...row, password: randomPassword() } });
   },
 
   /** PUT /api/sys-server/user/:id — 更新用户 */

@@ -1088,6 +1088,10 @@ export default {
   'pages.system.common.saveSuccess': '保存成功',
   'pages.system.common.more': '更多',
   'pages.system.common.deleteConfirm': '确认删除？',
+  'pages.system.passwordResult.gotIt': '我知道了',
+  'pages.system.passwordResult.username': '用户名',
+  'pages.system.passwordResult.password': '密码',
+  'pages.system.passwordResult.tip': '密码仅展示这一次，请及时复制并妥善保管。',
   'pages.system.common.removeConfirm': '确认移除？',
   // 批量导入（部门 / 职务 / 用户 / 菜单共用同一个弹窗）
   'pages.system.import.success': '导入完成',
@@ -1188,6 +1192,9 @@ export default {
   'pages.system.user.post': '岗位',
   'pages.system.user.extraRole': '额外角色',
   'pages.system.user.createUser': '新建用户',
+  'pages.system.user.createSuccessTitle': '用户创建成功',
+  'pages.system.user.createCredentialTip':
+    '初始密码已生成，请保存以下登录信息。',
   'pages.system.user.editUser': '编辑用户',
   'pages.system.user.bindPost': '分配岗位',
   'pages.system.user.bindExtraRole': '额外角色',
@@ -1354,6 +1361,9 @@ export default {
   'pages.system.tenant.expireTime': '到期时间',
   'pages.system.tenant.expireTimePlaceholder': '留空表示长期有效',
   'pages.system.tenant.createTenant': '新建商户',
+  'pages.system.tenant.createSuccessTitle': '商户创建成功',
+  'pages.system.tenant.adminCredentialTip':
+    '管理员账号已创建，请保存以下登录信息。',
   'pages.system.tenant.editTenant': '编辑商户',
   'pages.system.tenant.import': '导入',
   'pages.system.tenant.export': '导出',

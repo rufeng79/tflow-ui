@@ -12,6 +12,16 @@ import type { Request, Response } from 'express';
 import * as XLSX from 'xlsx';
 import { waitTime } from './utils';
 
+/** 随机的管理员初始密码（仅 mock 用，真实后端有自己的密码策略） */
+const randomPassword = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  let pwd = '';
+  for (let i = 0; i < 10; i += 1) {
+    pwd += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return pwd;
+};
+
 type SysTenant = {
   id: number;
   tenantName: string;
@@ -323,7 +333,11 @@ export default {
       updateTime: now(),
     };
     tenantStore.push(row);
-    res.send({ success: true, data: row });
+    // 管理员初始密码只随本次响应返回，不落库
+    res.send({
+      success: true,
+      data: { ...row, adminUsername: 'admin', adminPassword: randomPassword() },
+    });
   },
 
   /** PUT /api/sys-server/tenant/:id — 更新商户 */
