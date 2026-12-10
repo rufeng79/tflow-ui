@@ -22,8 +22,8 @@ npm start
 
 ## Videos
 
-- bilibili :
-- douyin :
+- bilibili : https://www.bilibili.com/video/BV1zKCLziErZ
+- douyin : https://www.douyin.com/user/self?modal_id=7717544697010474281
 
 ## Contributing
 
