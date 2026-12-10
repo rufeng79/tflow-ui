@@ -1,0 +1,49 @@
+{
+  "name": "tflow-web-auth",
+  "version": "6.0.2",
+  "private": true,
+  "description": "TFlow 登录与认证应用",
+  "repository": "git@gitee.com:gulou123/tjava-admin-template.git",
+  "scripts": {
+    "build": "max build",
+    "dev": "cross-env UMI_ENV=dev MOCK=none max dev --port 8001",
+    "start": "cross-env UMI_ENV=dev max dev --port 8001",
+    "preview": "max preview --port 8001",
+    "lint": "npm run biome:lint && npm run tsc",
+    "biome:lint": "biome lint",
+    "biome": "biome check --write",
+    "test": "vitest run",
+    "tsc": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@ant-design/pro-components": "^3.1.14-2",
+    "antd": "^6.5.1",
+    "antd-style": "^4.1.0",
+    "qrcode.react": "^3.2.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.3",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@umijs/max": "4.6.75",
+    "cross-env": "^10.1.0",
+    "happy-dom": "^20.10.6",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "@umijs/plugins": {
+      "@ant-design/pro-components": "$@ant-design/pro-components"
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

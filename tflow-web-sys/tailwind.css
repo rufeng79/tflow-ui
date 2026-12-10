@@ -1,0 +1,11 @@
+@import "tailwindcss/index.css";
+
+@source "./src";
+
+/*
+ * pro-editor 的右键菜单通过 portal 挂到 body 上，没有自己的 z-index，
+ * 会藏在抽屉（antd Drawer 的 z-index 是 1100）下面，这里提上去。
+ */
+.ant-editor-context-menu {
+  z-index: 1200 !important;
+}
