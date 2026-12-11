@@ -10,7 +10,7 @@
 #     --build-arg APP_DIR=tflow-web-sys \
 #     -t tflow-web-sys:latest .
 
-FROM alnrvuot.mirror.aliyuncs.com/nginx:1.27-alpine
+FROM registry.cn-beijing.aliyuncs.com/hub-mirrors/nginx:1.27-alpine
 
 ARG APP_DIR
 
