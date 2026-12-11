@@ -1,4 +1,3 @@
-# syntax=alnrvuot.mirror.aliyuncs.com/docker/dockerfile:1
 #
 # 纯静态前端镜像：把提前打包好的 dist 拷进 nginx 的 /var/www/html/app，
 # 用一个固定的 nginx 配置（只有一个 location /）托管静态资源。
@@ -10,7 +9,7 @@
 #     --build-arg APP_DIR=tflow-web-sys \
 #     -t tflow-web-sys:latest .
 
-FROM alnrvuot.mirror.aliyuncs.com/nginx:stable-alpine3.24
+FROM nginx:stable-alpine3.24
 
 ARG APP_DIR
 
