@@ -19,10 +19,11 @@ COPY ${APP_DIR}/dist/ /var/www/html/app/
 # 固定配置：只有一个 location /，监听 80，根路径指向 /var/www/html/app
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 
-# 去掉官方主配置里的 `user nginx;`：容器以 root 运行（监听特权端口 80），
-# 若保留该指令，nginx master 启动时会尝试把缓存目录 chown 给 uid 101，
-# 而 K8s 里 drop 了 CHOWN 能力，会直接导致启动失败（CrashLoopBackOff）。
-# 去掉后 worker 跟随 root，无需 chown。
-RUN sed -i '/^user[[:space:]]/s/^/#/' /etc/nginx/nginx.conf
+# 显式把 nginx 的 user 指令设为 root（不要注释掉它！）：
+# - 注释掉会回退到编译期默认值 nginx(uid 101)，master 仍会尝试把缓存目录
+#   chown 给 101；K8s 里 drop 了 CHOWN 能力，chown 直接 EPERM -> CrashLoopBackOff。
+# - 设为 root 后 master/worker 都是 uid 0，chown 目标就是自己，
+#   属于无需 CAP_CHOWN 的合法操作，emptyDir 挂载的缓存目录本来就归 root。
+RUN sed -i 's/^#*[[:space:]]*user[[:space:]].*/user root;/' /etc/nginx/nginx.conf
 
 EXPOSE 80
