@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=registry.cn-hangzhou.aliyuncs.com/docker/dockerfile:1
 #
 # 纯静态前端镜像：把提前打包好的 dist 拷进 nginx 的 /var/www/html/app，
 # 用一个固定的 nginx 配置（只有一个 location /）托管静态资源。
