@@ -9,7 +9,7 @@
 #     --build-arg APP_DIR=tflow-web-sys \
 #     -t tflow-web-sys:latest .
 
-FROM nginx:stable-alpine3.24
+FROM crpi-jwy7r47wybrkrmhx.cn-hongkong.personal.cr.aliyuncs.com/tflow/nginx:stable-alpine3.24
 
 ARG APP_DIR
 
