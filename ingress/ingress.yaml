@@ -1,0 +1,109 @@
+# =============================================================================
+# tflow 前端统一入口 —— 标准 Kubernetes Ingress (networking.k8s.io/v1)
+#
+# 由 ali-dev 的 /etc/nginx/sites-available/myservice.xin 翻译而来：
+#   - 两个 host：*.dev.myservice.xin（主站）、auth.dev.myservice.xin（认证）
+#   - 按路径分发到各前端 Service 与后端网关
+#   - HTTPS 由 spec.tls + Secret tflow-nginx-tls 提供
+#
+# 前提：
+#   1. 集群已安装 ingress-nginx controller
+#   2. frontend 命名空间存在这些 Service：
+#      tflow-web-sys:80、tflow-form-designer:80、tflow-web-auth:80、gateway-server:10000
+#      （前三个见 deploy/k8s.yaml，第四个是后端网关，需自行确认）
+#   3. Secret tflow-nginx-tls 已创建（命令见 README.md）
+#
+# 关键点：这里刻意不加 rewrite-target。各前端镜像内的 nginx 已按各自的
+# publicPath（/sys-server/、/form-designer/ 等）配置 location，后端网关
+# 路由本身也带 /api 前缀，因此路径必须原样转发，不能改写。
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tflow-nginx
+  namespace: tflow
+  annotations:
+    # HTTP 自动跳 HTTPS，对应原配置 80 端口的 301
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "*.dev.myservice.xin"
+        - auth.dev.myservice.xin
+      secretName: tflow-nginx-tls
+  rules:
+    # ---------- 主站：*.dev.myservice.xin ----------
+    - host: "*.dev.myservice.xin"
+      http:
+        paths:
+          # 管理后台 admin（publicPath=/）
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: tflow-web-sys
+                port:
+                  number: 80
+          # 管理后台 admin（publicPath=/sys-server/）
+          - pathType: Prefix
+            path: /sys-server
+            backend:
+              service:
+                name: tflow-web-sys
+                port:
+                  number: 80
+          # qiankun 子应用 form-designer（entry=/form-designer/）
+          - pathType: Prefix
+            path: /form-designer
+            backend:
+              service:
+                name: tflow-form-designer
+                port:
+                  number: 80
+          # 后端 API 网关（保留 /api 前缀）
+          - pathType: Prefix
+            path: /api
+            backend:
+              service:
+                name: tflow-gateway-server
+                port:
+                  number: 10000
+          # 外部资源代理（保留 /external 前缀）
+          - pathType: Prefix
+            path: /external
+            backend:
+              service:
+                name: tflow-gateway-server
+                port:
+                  number: 10000
+
+    # ---------- 认证站：auth.dev.myservice.xin ----------
+    # ingress-nginx 中精确 host 优先于通配 host，auth 域名不会被主站规则吃掉
+    - host: auth.dev.myservice.xin
+      http:
+        paths:
+          # auth 应用（独立域名 + 根路径）
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: tflow-web-auth
+                port:
+                  number: 80
+          # auth 应用（独立域名 + 根路径）
+          - pathType: Prefix
+            path: /auth-server
+            backend:
+              service:
+                name: tflow-web-auth
+                port:
+                  number: 80
+          - pathType: Prefix
+            path: /api
+            backend:
+              service:
+                name: tflow-gateway-server
+                port:
+                  number: 10000
+
