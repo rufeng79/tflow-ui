@@ -1,0 +1,85 @@
+# =============================================================================
+# tflow-ui 前端 K8s 部署清单
+#
+# 结构：Namespace + 5×(Deployment/Service) + Ingress
+# 镜像：nginx 单 location / 托管 /var/www/html/app，监听 80（dist 预先打包）
+# 后端：/api、/external 由 Ingress 转发到 gateway-server
+# 探针：GET /（静态站点根路径）
+#
+# 镜像地址、命名空间、域名请按实际环境替换（搜索 REPLACE_ME）。
+# =============================================================================
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tflow-web-auth
+  namespace: tflow
+  labels:
+    app: tflow-web-auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tflow-web-auth
+  template:
+    metadata:
+      labels:
+        app: tflow-web-auth
+    spec:
+      imagePullSecrets:
+        - name: acr-pull-secret
+      containers:
+        - name: web
+          image: crpi-jwy7r47wybrkrmhx.cn-hongkong.personal.cr.aliyuncs.com/tflow/tflow-auth:20
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: nginx-cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tflow-web-auth
+  namespace: tflow
+spec:
+  selector:
+    app: tflow-web-auth
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
