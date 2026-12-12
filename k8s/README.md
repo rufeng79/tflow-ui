@@ -12,12 +12,51 @@ nginx 配置只有一个 `location /`；后端接口由 Ingress 转发到网关�
 | `../Dockerfile` | 单阶段 nginx 镜像：把 `${APP_DIR}/dist` 拷到 `/var/www/html/app`，固定配置 |
 | `../.dockerignore` | 排除 node_modules、.git 等；**故意保留 dist** |
 | `nginx.conf` | 固定配置：`listen 80` + 一个 `location /` + `try_files` 兜底 |
-| `k8s.yaml` | web-sys 的 Deployment + Service（已调试通过的模板） |
-| `sys.yaml` | Sys（tflow-web-sys），与模板一致 |
-| `auth.yaml` | Auth（tflow-web-auth） |
-| `form-designer.yaml` | FormDesigner（tflow-form-designer） |
+| `k8s-web-template.yaml` | web-sys 的 Deployment + Service（已调试通过的模板） |
+| `tflow-web-sys.yaml` | Sys（tflow-web-sys） |
+| `tflow-web-auth.yaml` | Auth（tflow-web-auth） |
+| `tflow-form-designer.yaml` | FormDesigner（tflow-form-designer） |
+| `deploy.sh` | 通用部署脚本：从远端拉取**单个**清单 → 环境变量替换 `__TAG__` → apply，不改源文件 |
 
-三份应用清单由 `k8s.yaml` 模板生成，只替换服务名/label 与镜像名，其余（探针、安全上下文、`/tmp` 与 nginx-cache 卷、imagePullSecrets）完全一致。镜像仓库前缀沿用模板 `.../tflow/`，各应用镜像名分别为 `tflow:20`、`tflow-auth:20`、`tflow-form-designer:20`，按实际推送结果调整。
+三份应用清单由 `k8s-web-template.yaml` 模板生成，只替换服务名/label 与镜像名，其余（探针、安全上下文、`/tmp` 与 nginx-cache 卷、imagePullSecrets）完全一致。镜像仓库前缀沿用模板 `.../tflow/`，各应用镜像名分别为 `tflow`、`tflow-auth`、`tflow-form-designer`。
+
+## 动态传入镜像 tag（远端拉取 + 占位符 + sed）
+
+三个 YAML 的镜像 tag 都写成占位符 `__TAG__`：
+
+```yaml
+image: crpi-.../tflow/tflow:__TAG__
+```
+
+部署脚本 `deploy.sh` 的场景是 **CI 里从远端 raw 地址拉取清单**，拉下来后用环境变量替换 tag，再 apply。**一次执行只部署一个服务**（由 `DEPLOY_FILE` 指定），不会把所有服务一起部署。
+
+用法（三个位置参数，均为必填）：
+
+```bash
+./k8s/deploy.sh <分支名> <清单文件名> <镜像tag>
+```
+
+| 参数 | 位置 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| 分支名 | `$1` | 用于拼远端 raw URL | `master` |
+| 清单文件名 | `$2` | 要部署的清单，一次一个 | `tflow-web-sys.yaml` |
+| 镜像 tag | `$3` | 替换清单里的 `__TAG__` | `21` |
+
+可选环境变量：`DEPLOY_BASE_URL`（raw 根地址，默认 `https://raw.giteeusercontent.com/rufeng79/tflow-ui/raw`）。
+
+```bash
+# 部署 sys（tag 21）
+./k8s/deploy.sh master tflow-web-sys.yaml 21
+
+# 换一个服务：只改第 2、3 个参数，各服务可各自传不同 tag
+./k8s/deploy.sh master tflow-web-auth.yaml 22
+```
+
+拼出的远端地址：`${DEPLOY_BASE_URL}/${分支名}/k8s/${清单文件名}`。
+
+脚本流程：curl/wget 拉到临时目录 → 校验确为 K8s YAML → `sed "s|__TAG__|${IMAGE_TAG}|g"` → `apply -f` 单个文件。源文件里的 `__TAG__` 始终保留、不被修改。kubectl 自动选择（PATH 优先，否则 `minikube kubectl --`，兼容 ali-dev）。
+
+> 直接 `kubectl apply -f k8s/tflow-web-sys.yaml` 不行——`__TAG__` 不是合法 tag，会拉取失败。必须经 `deploy.sh` 或自行替换后部署。
 
 nginx.conf 全文（就这么简单）：
 
@@ -55,25 +94,21 @@ docker build -f Dockerfile \
 
 ## K8s 部署
 
-1. 推送镜像，替换 `k8s.yaml` 里所有 `REPLACE_ME`（镜像地址、域名）
-2. 确认后端 `gateway-server` Service 在 `frontend` 命名空间、端口 10000
-3. 应用：
+1. 打包 dist、构建镜像并推送到仓库（镜像 tag 记为实际版本号，如 21）
+2. 确认清单已推到 CI 对应分支，CI 中按 `./k8s/deploy.sh <分支> <清单文件> <tag>` 传参执行
+3. 每个服务单独执行一次（改 `DEPLOY_FILE` / `IMAGE_TAG`）：
 
 ```bash
-kubectl apply -f deploy/k8s.yaml
-kubectl -n frontend get pods,svc,ing
+kubectl -n tflow get pods,svc
 ```
 
-探针统一为 `GET /`（静态站点根路径）。Ingress 按路径前缀分发：`/sys-server`、`/auth-server`、
-`/form-designer` 到各自 Service，`/api`、`/external` 到 `gateway-server:10000`。
-Ingress 不加 `rewrite-target`（后端网关路由自带 `/api` 前缀）。
-
-### website 与 mobile 都挂根路径
-
-两者 `base` 都是 `/`。默认 `k8s.yaml` 里 `/` 指向官网 `tflow-website`；`tflow-mobile` 的
-Deployment/Service 保留但未接入 Ingress，如需启用，单独加一条 host 规则指向 `tflow-mobile:80`。
+三份清单都在 `tflow` 命名空间，各含一个 Deployment + Service。探针为 `GET /`（静态站点根路径）。
+清单里没有 Ingress——如需外部访问，另配 Ingress 按路径分发到 `tflow-web-sys:80`、
+`tflow-web-auth:80`、`tflow-form-designer:80`。
 
 ## 验证
 
 已用本机 nginx 对 `nginx.conf` 做 `nginx -t`，结果 `syntax is ok / test is successful`；
-K8s 清单经 YAML 解析与结构自检（12 个文档、探针路径、无环境变量残留）。未在实际集群 apply。
+三份清单经 YAML 结构自检；`deploy.sh` 已用假 curl + 假 kubectl/minikube 端到端测试：
+缺变量报错、远端 URL 拼接、`__TAG__` 替换正确、**每次只 apply 一个文件**、kubectl/minikube 两条路径、
+源文件 `__TAG__` 不被修改。未在实际集群 apply。

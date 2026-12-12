@@ -30,7 +30,7 @@ spec:
         - name: acr-pull-secret
       containers:
         - name: web
-          image: crpi-jwy7r47wybrkrmhx.cn-hongkong.personal.cr.aliyuncs.com/tflow/tflow-form-designer:20
+          image: crpi-jwy7r47wybrkrmhx.cn-hongkong.personal.cr.aliyuncs.com/tflow/tflow-form-designer:__TAG__
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
