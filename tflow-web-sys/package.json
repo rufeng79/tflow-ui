@@ -1,6 +1,6 @@
 {
   "name": "tflow-admin",
-  "version": "6.0.2",
+  "version": "0.1.0",
   "private": true,
   "description": "TFlow —— 流程与表单一体化平台",
   "repository": "https://gitee.com/rufeng79/tflow-ui",
