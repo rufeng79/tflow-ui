@@ -2,6 +2,7 @@
   "private": true,
   "author": "rufeng79 <rufeng79@126.com>",
   "name": "form-designer",
+  "version": "0.1.0",
   "scripts": {
     "dev": "umi dev",
     "build": "umi build",

@@ -1,6 +1,6 @@
 {
   "name": "tflow-web-auth",
-  "version": "6.0.2",
+  "version": "0.1.0",
   "private": true,
   "description": "TFlow 登录与认证应用",
   "repository": "https://gitee.com/rufeng79/tflow-ui",
