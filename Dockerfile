@@ -24,6 +24,13 @@ COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 #   chown 给 101；K8s 里 drop 了 CHOWN 能力，chown 直接 EPERM -> CrashLoopBackOff。
 # - 设为 root 后 master/worker 都是 uid 0，chown 目标就是自己，
 #   属于无需 CAP_CHOWN 的合法操作，emptyDir 挂载的缓存目录本来就归 root。
-RUN sed -i 's/^#*[[:space:]]*user[[:space:]].*/user root;/' /etc/nginx/nginx.conf
+#
+# 同时把 pid 文件改到 /tmp：K8s 里 readOnlyRootFilesystem: true，官方默认
+# /run/nginx.pid 不可写会导致启动失败（open() failed Read-only file system），
+# 而 /tmp 已挂载 emptyDir 可写。日志走软链到 stdout/stderr，不受只读影响。
+RUN sed -i \
+      -e 's/^#*[[:space:]]*user[[:space:]].*/user root;/' \
+      -e 's|^pid[[:space:]].*;|pid /tmp/nginx.pid;|' \
+      /etc/nginx/nginx.conf
 
 EXPOSE 80
