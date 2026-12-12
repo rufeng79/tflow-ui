@@ -17,7 +17,7 @@ ARG APP_DIR
 COPY ${APP_DIR}/dist/ /var/www/html/app/
 
 # 固定配置：只有一个 location /，监听 80，根路径指向 /var/www/html/app
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY k8s/nginx.conf /etc/nginx/conf.d/default.conf
 
 # 显式把 nginx 的 user 指令设为 root（不要注释掉它！）：
 # - 注释掉会回退到编译期默认值 nginx(uid 101)，master 仍会尝试把缓存目录
