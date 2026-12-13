@@ -33,6 +33,8 @@ export interface RequestConfig {
   url: string;
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   data?: unknown;
+  /** multipart 上传：传了就不自己设 Content-Type，交给浏览器补 boundary */
+  formData?: FormData;
   params?: Record<string, unknown>;
   /** 只探测登录态：续签失败后不自动跳登录页 */
   silent?: boolean;
@@ -54,18 +56,22 @@ function buildQuery(params?: Record<string, unknown>): string {
  * 401 以内部错误上抛，由 request() 决定是否续签重试。
  */
 async function requestOnce<T>(config: RequestConfig): Promise<T> {
-  const { url, method = 'GET', data, params } = config;
+  const { url, method = 'GET', data, formData, params } = config;
 
   const mocked = devMockResponse(url, params);
   if (mocked !== undefined) {
     return mocked as T;
   }
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
+  const headers: Record<string, string> = {};
   let body: BodyInit | undefined;
-  if (data !== undefined) body = JSON.stringify(data);
+  if (formData) {
+    // 有 FormData 时不能手写 Content-Type，否则缺 boundary 后端解析会失败
+    body = formData;
+  } else {
+    headers['Content-Type'] = 'application/json';
+    if (data !== undefined) body = JSON.stringify(data);
+  }
 
   let response: Response;
   try {
@@ -134,6 +140,73 @@ async function refreshSession(): Promise<boolean> {
     pending.forEach((notify) => {
       notify(success);
     });
+  }
+}
+
+/**
+ * 取附件的二进制内容。
+ *
+ * 不直接给 `<a href>` 用，是因为移动端和微信 WebView 对「链接打开附件」
+ * 的处理很不可靠：响应带 `Content-Disposition: attachment` 时新标签页只会闪一下，
+ * `<a download>` 也常被忽略。这里统一取回 Blob，交给页面自己决定预览还是保存。
+ */
+async function requestBlobOnce(url: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(url, { credentials: 'include' });
+  } catch {
+    throw new Error('网络异常，请检查网络后重试');
+  }
+
+  if (response.status === 401) {
+    throw new UnauthorizedError();
+  }
+
+  if (!response.ok) {
+    const message = `附件获取失败（HTTP ${response.status}）`;
+    throw new BizError(message, { errorMessage: message });
+  }
+
+  const contentType = (
+    response.headers.get('content-type') ?? ''
+  ).toLowerCase();
+
+  // 附件不存在 / 无权限时后端仍回 200 + Result JSON，这里要识别出来，
+  // 否则会把一段错误 JSON 当成文件内容存下来
+  if (contentType.includes('application/json')) {
+    const text = await response.text();
+    let code: string | undefined;
+    let message = '附件不存在或已被删除';
+    try {
+      const payload = JSON.parse(text) as {
+        errorCode?: string;
+        errorMessage?: string;
+      };
+      code = payload?.errorCode;
+      message = payload?.errorMessage || message;
+    } catch {
+      // 不是合法 JSON，按原文兜底
+      message = text.slice(0, 120) || message;
+    }
+    throw new BizError(message, { errorCode: code, errorMessage: message });
+  }
+
+  return await response.blob();
+}
+
+/** 取二进制内容，401 时续签一次再重放 */
+export async function requestBlob(url: string): Promise<Blob> {
+  try {
+    return await requestBlobOnce(url);
+  } catch (error) {
+    if (!(error instanceof UnauthorizedError)) throw error;
+
+    const refreshed = await refreshSession();
+    if (!refreshed) {
+      redirectToLogin();
+      throw sessionExpiredError();
+    }
+    return await requestBlobOnce(url);
   }
 }
 

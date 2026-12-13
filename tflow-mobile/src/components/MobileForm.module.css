@@ -1,0 +1,268 @@
+/**
+ * 表单渲染样式
+ *
+ * 只读行沿用详情页的「标签左 / 值右」；可填写字段改成「标签在上」，
+ * 手机上输入框铺满一行更好点，也不会因为标签过长把输入区挤成一条缝。
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== 只读 ==================== */
+
+.row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  flex: 0 0 84px;
+  padding-top: 1px;
+  font-size: 13px;
+  color: var(--text-3);
+  word-break: break-word;
+}
+
+/* 附件、明细表、长文本：标签单独一行，值占满宽度 */
+.rowBlock {
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 竖排时 flex-basis 作用在高度上，会把标签撑成 84px 高，这里还原 */
+.rowBlock .label {
+  flex: none;
+  padding-top: 0;
+}
+
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.empty {
+  color: var(--text-4);
+}
+
+/* ==================== 可填写 ==================== */
+
+.field {
+  padding: 9px 0;
+}
+
+.field + .field {
+  border-top: 1px solid var(--line);
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.required {
+  margin-left: 3px;
+  color: var(--danger);
+  font-style: normal;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-1);
+  outline: 0;
+  appearance: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-4);
+}
+
+/* 多行输入单独给高度，写在伪类规则之前，避免特异性倒挂告警 */
+.textarea {
+  min-height: 70px;
+  resize: none;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.1);
+}
+
+.inputError {
+  border-color: var(--danger);
+}
+
+.selectTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  /* 右侧小箭头：和下拉的语义一致 */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-4) 50%),
+    linear-gradient(135deg, var(--text-4) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) calc(50% + 1px),
+    calc(100% - 10px) calc(50% + 1px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 28px;
+}
+
+.placeholder {
+  color: var(--text-4);
+}
+
+.error {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+/* ==================== 选项 ==================== */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.chipActive {
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  color: var(--brand-600);
+  font-weight: 500;
+}
+
+/* ==================== 附件 ==================== */
+
+/* 只读附件行由 components/FileItem 渲染，这里只负责竖排 */
+.files {
+  display: flex;
+  flex-direction: column;
+}
+
+.uploadButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.fileChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.fileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.fileChipName {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileChipRemove {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+}
+
+/* ==================== 明细表 ==================== */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  padding: 0 0 6px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cellRight {
+  text-align: right;
+}
+
+.totalLabel {
+  padding-top: 9px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.totalValue {
+  padding-top: 9px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

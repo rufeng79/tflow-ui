@@ -46,16 +46,73 @@ const mockTasks = [
     sameAsStarter: 0,
     variables: {
       采购标题: '服务器扩容',
-      申请事由: '研发部采购 4 台 27 寸显示器，用于新入职同事工位',
-      采购金额: '128,000.00',
+      申请事由:
+        '华东生产环境集群 CPU 持续高位（近 7 日均值 87%），大促前需扩容 4 台应用服务器，缓解下单链路压力。',
+      采购类型: '服务器 / 云资源',
       期望到货: '2026-12-15',
-      供应商: '北京星辰科技有限公司',
-      附件数量: '3',
+      使用期限: '12 个月',
+      采购明细: [
+        { 名称: '应用服务器 8C32G', 数量: 3, 金额: '96,000' },
+        { 名称: '负载均衡实例', 数量: 1, 金额: '32,000' },
+      ],
+      附件: [
+        {
+          uid: 'f-1',
+          name: '华东集群扩容方案.pdf',
+          size: 1887437,
+          ext: 'pdf',
+          contentType: 'application/pdf',
+          id: 101,
+          url: '/api/bpm-server/files/101/content',
+        },
+        {
+          uid: 'f-2',
+          name: '三家供应商报价对比.xlsx',
+          size: 251904,
+          ext: 'xlsx',
+          contentType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          id: 102,
+          url: '/api/bpm-server/files/102/content',
+        },
+        {
+          uid: 'f-3',
+          name: '近 7 日 CPU 监控.png',
+          size: 524288,
+          ext: 'png',
+          contentType: 'image/png',
+          id: 103,
+          url: '/api/bpm-server/files/103/content',
+        },
+      ],
+      截止时间: hoursLater(22.3),
     },
+    /**
+     * 设计器配的按钮（通过1 / 通过2 / 拒绝）应该尽量放到底部操作栏，
+     * 系统附加的（驳回 / 转办 / 代办）进「更多」—— 这里按后端口径造数据验证编排。
+     */
     operations: [
-      { code: 'pass', name: '通过', buttonType: 'primary' as const },
+      { code: 'pass', name: '通过1', buttonType: 'primary' as const },
+      { code: 'pass2', name: '通过2', buttonType: 'primary' as const },
       { code: 'reject', name: '拒绝', buttonType: 'danger' as const },
-      { code: 'return', name: '退回', buttonType: 'default' as const },
+      {
+        code: 'return',
+        name: '驳回',
+        buttonType: 'default' as const,
+        builtin: true,
+      },
+      {
+        code: 'transfer',
+        name: '转办',
+        buttonType: 'default' as const,
+        builtin: true,
+      },
+      {
+        code: 'delegate',
+        name: '代办',
+        buttonType: 'default' as const,
+        builtin: true,
+      },
     ],
     nodeHistories: [
       {
@@ -112,6 +169,7 @@ const mockTasks = [
     variables: {
       职位标题: '后端工程师（P6）',
       职级: 'P6',
+      天数: 2,
     },
   },
   {
@@ -160,12 +218,14 @@ const mockTasks = [
     category: 'finance',
     taskName: '财务复核',
     taskKey: 'finance_review',
-    start_by_name: '张三',
-    assignee: 'zhangsan',
-    assigneeName: '张三',
+    // 后端 startByName 存的是登录名，撤销判断直接和 currentUser.username 比
+    start_by_name: 'zhangsan',
+    // 我发起的、当前停在别人手上 —— 详情页只读，但发起人可以撤销
+    assignee: 'lisi',
+    assigneeName: '李四',
     startBy: 1,
     createTime: minutesAgo(300),
-    sameAsStarter: 1,
+    sameAsStarter: 0,
     variables: {
       报销标题: '上海客户现场支持',
       报销类型: '差旅费',
@@ -187,6 +247,341 @@ const MOCK_FLOW_CATEGORY = [
   { label: '人事管理', value: 'hr' },
   { label: '财务管理', value: 'finance' },
   { label: '研发管理', value: 'rd' },
+];
+
+/**
+ * 节点轨迹假数据（GET /runtime/process/:id/nodes）
+ *
+ * 只造「已经发生过」的节点：发起 + 当前待办，和真实接口口径一致 ——
+ * 未到达的节点后端不下发，前端也不应该凭空画出来。
+ */
+const MOCK_NODE_TRACE: Record<string, unknown[]> = {
+  'PROC-2001': [
+    {
+      nodeType: 'startEvent',
+      nodeName: '发起申请',
+      assignee: '张伟',
+      startTime: yesterdayAt(10, 24),
+      endTime: yesterdayAt(10, 24),
+      taskStatus: 2,
+    },
+    {
+      nodeType: 'userTask',
+      bizTaskId: '9001',
+      nodeName: '部门经理审批',
+      assignee: 'zhangsan',
+      startTime: yesterdayAt(10, 24),
+      endTime: null,
+      taskStatus: 1,
+    },
+  ],
+};
+
+/**
+ * 发起节点表单 schema（formily 结构）
+ *
+ * 有 title 才能验证「申请内容显示的是字段标题而不是 days / remark 这种键名」。
+ */
+const MOCK_START_FORM = JSON.stringify({
+  schema: {
+    type: 'object',
+    properties: {
+      title: { type: 'string', title: '申请标题', 'x-component': 'Input' },
+      apply_type: {
+        type: 'string',
+        title: '申请类型',
+        'x-component': 'Select',
+        enum: [
+          { label: '服务器采购', value: 'server' },
+          { label: '云资源', value: 'cloud' },
+        ],
+      },
+      days: {
+        type: 'number',
+        title: '申请天数',
+        'x-component': 'InputNumber',
+        required: true,
+      },
+      remark: {
+        type: 'string',
+        title: '申请说明',
+        'x-component': 'Input.TextArea',
+      },
+      detail: {
+        type: 'array',
+        title: '采购明细',
+        'x-component': 'ArrayTable',
+      },
+    },
+  },
+});
+
+/** 已审批节点表单 schema：节点信息卡片里展开看 */
+const MOCK_APPROVAL_FORM = JSON.stringify({
+  schema: {
+    type: 'object',
+    properties: {
+      result: {
+        type: 'string',
+        title: '核对结果',
+        'x-component': 'Radio.Group',
+        enum: [
+          { label: '一致', value: 'match' },
+          { label: '不一致', value: 'mismatch' },
+        ],
+      },
+      note: {
+        type: 'string',
+        title: '补充说明',
+        'x-component': 'Input.TextArea',
+      },
+    },
+  },
+});
+
+/** 当前节点表单 schema：移动端可填写的部分 */
+const MOCK_CURRENT_FORM = JSON.stringify({
+  schema: {
+    type: 'object',
+    properties: {
+      grid: {
+        type: 'void',
+        'x-component': 'FormGrid',
+        properties: {
+          check_result: {
+            type: 'string',
+            title: '核对结果',
+            'x-component': 'Radio.Group',
+            required: true,
+            enum: [
+              { label: '一致', value: 'match' },
+              { label: '不一致', value: 'mismatch' },
+            ],
+          },
+        },
+      },
+      check_remark: {
+        type: 'string',
+        title: '补充说明',
+        'x-component': 'Input.TextArea',
+        'x-component-props': { placeholder: '选填，说明差异点' },
+      },
+      check_date: {
+        type: 'string',
+        title: '核对日期',
+        'x-component': 'DatePicker',
+      },
+    },
+  },
+});
+
+/**
+ * 预览模式下的附件内容占位。
+ *
+ * `?preview` 时后端可能根本没起来，但附件打开 / 下载的交互仍要能点通：
+ * 图片给一张带文件名的 SVG，其它类型给一段文本。
+ */
+export function devMockFileBlob(
+  url: string,
+  hint?: { name?: string; ext?: string },
+): Blob | undefined {
+  if (!isDevPreview()) return undefined;
+  if (!/\/api\/bpm-server\/files\/[^/]+\/content/.test(url)) return undefined;
+
+  const name = hint?.name || '附件';
+  const ext = (hint?.ext || name.split('.').pop() || '').toLowerCase();
+  const imageExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'];
+  if (imageExt.includes(ext)) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">
+      <rect width="100%" height="100%" fill="#eef3ff"/>
+      <text x="50%" y="47%" text-anchor="middle" font-size="22" fill="#3d6bd8">预览占位图</text>
+      <text x="50%" y="57%" text-anchor="middle" font-size="16" fill="#7a8ba8">${name}</text>
+    </svg>`;
+    return new Blob([svg], { type: 'image/svg+xml' });
+  }
+
+  return new Blob([`预览模式占位内容\n文件名：${name}\n大小：${0} 字节`], {
+    type: 'text/plain;charset=utf-8',
+  });
+}
+
+/**
+ * 流程附件：发起时 3 个 + 审批过程中补 1 个。
+ *
+ * 字段名照抄后端的 `attachementData`（拼写就是错的，别改）。
+ */
+function mockProcessAttachments(processInstanceId: string) {
+  const task =
+    mockTasks.find((item) => item.processInstanceId === processInstanceId) ??
+    mockTasks[0];
+
+  return {
+    processInstanceId: task.processInstanceId,
+    processName: task.flow_name,
+    attachementData: [
+      {
+        id: 'ATT-101',
+        name: '华东集群扩容方案.pdf',
+        size: 1887437,
+        category: 'start',
+        uploaderId: 1,
+        uploaderName: task.start_by_name,
+        nodeId: '',
+        nodeName: '发起申请',
+        uploadedAt: task.createTime,
+      },
+      {
+        id: 'ATT-102',
+        name: '三家供应商报价对比.xlsx',
+        size: 251904,
+        category: 'start',
+        uploaderId: 1,
+        uploaderName: task.start_by_name,
+        nodeId: '',
+        nodeName: '发起申请',
+        uploadedAt: task.createTime,
+      },
+      {
+        id: 'ATT-103',
+        name: '近 7 日 CPU 监控.png',
+        size: 524288,
+        category: 'start',
+        uploaderId: 1,
+        uploaderName: task.start_by_name,
+        nodeId: '',
+        nodeName: '发起申请',
+        uploadedAt: task.createTime,
+      },
+      {
+        id: 'ATT-104',
+        name: '财务预算复核意见.pdf',
+        size: 96256,
+        category: 'approval',
+        uploaderId: 2,
+        uploaderName: '李四',
+        nodeId: 'dept_manager',
+        nodeName: '部门经理审批',
+        uploadedAt: task.createTime,
+      },
+    ],
+  };
+}
+
+/** 流程详情：申请内容 + 已审批节点 + 当前待办 */
+function mockProcessDetail(processInstanceId: string) {
+  const task =
+    mockTasks.find((item) => item.processInstanceId === processInstanceId) ??
+    mockTasks[0];
+
+  return {
+    processData: {
+      processInstanceId: task.processInstanceId,
+      processName: task.flow_name,
+      startBy: 1,
+      startByName: task.start_by_name,
+    },
+    processInstanceStatus: 'running',
+    formData: [
+      {
+        nodeType: 'start',
+        nodeName: '发起申请',
+        nodeId: 'start',
+        assignee: task.start_by_name,
+        formSchema: MOCK_START_FORM,
+        // applyUserId 是引擎顺手塞进变量的内部字段，不应该出现在「申请内容」里；
+        // 这条数据就是用来验证 withExtraVariables 的技术字段过滤
+        variables: { ...task.variables, applyUserId: 53 },
+        approveResult: null,
+        remark: null,
+      },
+      {
+        nodeType: 'approval',
+        nodeName: '部门经理审批',
+        nodeId: 'dept_manager',
+        bizTaskId: '9001',
+        assignee: 'lisi',
+        formSchema: MOCK_APPROVAL_FORM,
+        variables: { result: 'match', note: '材料齐全' },
+        approveResult: 'pass',
+        remark: '同意，无异议',
+      },
+    ],
+    currentTask: [
+      {
+        taskId: task.id,
+        // 和任务自身的处理人保持一致，预览时能看到「别人的任务只读」这条路径
+        taskAssignee: task.assignee,
+        formSchema: MOCK_CURRENT_FORM,
+        operations: 'operations' in task ? task.operations : [],
+      },
+    ],
+    attachmentCount: 0,
+  };
+}
+
+/** 驳回目标节点：已经走过的 userTask，第一项是「上一节点」 */
+const MOCK_RETURN_TARGETS = [
+  {
+    taskKey: 'dept_manager',
+    taskName: '部门经理审批',
+    assignee: 'zhangsan',
+    completeTime: yesterdayAt(16, 20),
+  },
+  {
+    taskKey: '__start__',
+    taskName: '发起申请',
+    assignee: '张伟',
+    completeTime: yesterdayAt(10, 24),
+  },
+];
+
+/** 选人弹窗的假数据 */
+const MOCK_USERS = [
+  {
+    id: 2,
+    username: 'lisi',
+    displayName: '李四',
+    deptId: 10,
+    deptName: '研发中心',
+  },
+  {
+    id: 3,
+    username: 'wangwu',
+    displayName: '王五',
+    deptId: 20,
+    deptName: '财务部',
+  },
+  {
+    id: 4,
+    username: 'zhaoliu',
+    displayName: '赵六',
+    deptId: 11,
+    deptName: '研发中心 / 前端组',
+  },
+  {
+    id: 5,
+    username: 'chenqi',
+    displayName: '陈七',
+    deptId: 30,
+    deptName: '人力资源部',
+  },
+  {
+    id: 6,
+    username: 'zhangsan',
+    displayName: '张三',
+    deptId: 10,
+    deptName: '研发中心',
+  },
+];
+
+const MOCK_DEPTS = [
+  {
+    id: 10,
+    deptName: '研发中心',
+    children: [{ id: 11, deptName: '前端组', children: [] }],
+  },
+  { id: 20, deptName: '财务部', children: [] },
+  { id: 30, deptName: '人力资源部', children: [] },
 ];
 
 /**
@@ -221,6 +616,46 @@ export function devMockResponse(
   if (url.startsWith('/api/sys-server/dict/options/')) {
     const dictCode = url.split('/').pop();
     return dictCode === 'flow_category' ? MOCK_FLOW_CATEGORY : [];
+  }
+
+  if (url === '/api/sys-server/depts') {
+    return MOCK_DEPTS;
+  }
+
+  if (url === '/api/sys-server/users') {
+    const keyword = String(params?.displayName ?? '')
+      .trim()
+      .toLowerCase();
+    const deptId = params?.deptId ? Number(params.deptId) : null;
+    const list = MOCK_USERS.filter(
+      (user) =>
+        (!keyword || user.displayName.toLowerCase().includes(keyword)) &&
+        (!deptId || user.deptId === deptId),
+    );
+    return { list, page: 1, size: 50, total: list.length };
+  }
+
+  if (url.startsWith('/api/bpm-server/runtime/process/')) {
+    const segments = url.split('/');
+    const processInstanceId = segments[segments.length - 2] ?? '';
+    // .../process/:processInstanceId/attachments
+    if (url.endsWith('/attachments')) {
+      return mockProcessAttachments(processInstanceId);
+    }
+    // .../process/:processInstanceId/detail
+    if (url.endsWith('/detail')) {
+      return mockProcessDetail(processInstanceId);
+    }
+    // .../process/:processInstanceId/return-targets
+    if (url.endsWith('/return-targets')) {
+      return MOCK_RETURN_TARGETS;
+    }
+    return {
+      processInstanceId,
+      processName: '采购申请',
+      startByName: '张伟',
+      nodeData: MOCK_NODE_TRACE[processInstanceId] ?? [],
+    };
   }
 
   if (url.startsWith('/api/bpm-server/runtime/tasks/')) {

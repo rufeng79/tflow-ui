@@ -2,13 +2,28 @@ import { isDevPreview } from '@/utils/devPreview';
 import { request } from './request';
 import type { CurrentUser } from './types';
 
+/**
+ * 最近一次拿到的登录用户
+ *
+ * 守卫、工作台、我的页都会请求 currentUser，这里存一份进程内快照：
+ * 详情页首屏判断「任务是不是我的」时可以先用已知的值，
+ * 不用等第二次请求回来，审批按钮不会先消失再冒出来。
+ */
+let cachedUser: CurrentUser | undefined;
+
+export function getCachedCurrentUser(): CurrentUser | undefined {
+  return cachedUser;
+}
+
 export async function getCurrentUser(options?: {
   silent?: boolean;
 }): Promise<CurrentUser> {
-  return request<CurrentUser>({
+  const user = await request<CurrentUser>({
     url: '/api/sys-server/currentUser',
     silent: options?.silent,
   });
+  if (user) cachedUser = user;
+  return user;
 }
 
 /**

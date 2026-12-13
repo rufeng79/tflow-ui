@@ -29,8 +29,24 @@ export interface Operation {
   name: string;
   buttonType?: 'primary' | 'default' | 'danger' | 'dashed' | 'link';
   icon?: string;
-  /** 系统自动附加的按钮（驳回 / 转办 / 代办），不是流程设计时配的 */
+  /**
+   * 系统按任务状态自动附加的按钮（驳回 / 转办 / 代办），
+   * 不是流程设计时配在节点上的。底部操作栏据此决定先放谁。
+   */
+  builtin?: boolean;
+  /** @deprecated 后端字段是 builtin，旧命名保留只为过渡期兜底 */
   system?: boolean;
+}
+
+/** 驳回目标节点（GET /runtime/process/:instanceId/return-targets） */
+export interface ReturnTarget {
+  /** 节点定义 key，驳回时回传为 targetTaskKey */
+  taskKey: string;
+  taskName: string;
+  /** 该节点最近一次的处理人 */
+  assignee?: string | null;
+  /** 该节点最近一次的完成时间 */
+  completeTime?: string | null;
 }
 
 export interface NodeHistoryItem {
@@ -78,8 +94,154 @@ export interface TaskItem {
 export interface ApprovalParams {
   action: string;
   comment?: string;
+  /** 驳回目标节点（userTask 的 taskDefKey）；不传退回上一节点 */
   targetTaskKey?: string;
-  targetUser?: string;
+  /** 转办 / 代办的目标用户登录名（后端字段名 targetAssignee） */
+  targetAssignee?: string;
+  /** 本节点表单填写的值：只有「通过」会带着往下流转 */
+  variables?: Record<string, unknown>;
+  /** 随本次审批上传的附件 id（POST /files 返回的 id） */
+  attachmentIds?: Array<string | number>;
+  /** 节点表单里 Upload 字段上传的附件 id，只绑到当前任务 */
+  extAttachmentIds?: Array<string | number>;
+}
+
+/** 附件：POST /files 的返回，也是表单 Upload 字段值的形状 */
+export interface FileInfo {
+  id: string | number;
+  name: string;
+  size?: string | number | null;
+  contentType?: string;
+  ext?: string;
+  url?: string;
+}
+
+/**
+ * 流程节点轨迹（GET /runtime/process/:instanceId/nodes）
+ *
+ * 只有「已经发生过」的节点，还没走到的节点后端不下发 —— 审批详情的时间线
+ * 因此只画已发生 + 当前，不虚构后续节点。
+ */
+export interface ProcessNodeRecord {
+  /** startEvent / userTask；自动节点是 BPMN 原值（serviceTask / scriptTask…） */
+  nodeType: string;
+  bizTaskId?: string | number | null;
+  nodeName: string;
+  /** 处理人登录名；待认领为空 */
+  assignee?: string | null;
+  startTime?: string | null;
+  /** 为空表示仍在处理中 */
+  endTime?: string | null;
+  /** 0 待认领 / 1 处理中 / 2 已完成 / 3 驳回 / 5 终止 / 6 跳过 */
+  taskStatus?: number | null;
+  /** 审批意见；跳过时是跳过原因 */
+  remark?: string | null;
+  /** pass / reject / return / skip */
+  approveResult?: string | null;
+}
+
+export interface ProcessNodeTrace {
+  processInstanceId: string;
+  processName: string;
+  startBy?: string | number;
+  startByName?: string;
+  nodeData: ProcessNodeRecord[];
+}
+
+/**
+ * 流程详情里的节点表单快照（GET /runtime/process/:instanceId/detail → formData[]）
+ *
+ * `nodeType=start` 是发起时填的内容（页面的「申请内容」），
+ * 其余是已经提交过的审批节点（「节点信息」）。当前待办不在这里。
+ */
+export interface ProcessFormData {
+  nodeType: string;
+  nodeName: string;
+  nodeId?: string;
+  bizTaskId?: string | number | null;
+  /** 处理人登录名；发起节点是发起人，待认领为空 */
+  assignee?: string | null;
+  /** 该节点表单 schema（formily JSON 字符串），没配表单时为 null */
+  formSchema?: string | null;
+  /** 该节点提交的变量快照 */
+  variables?: string | Record<string, unknown> | null;
+  /** pass / return / reject / skip */
+  approveResult?: string | null;
+  /** 审批备注（拒绝 / 驳回不走引擎，意见只在这里） */
+  remark?: string | null;
+}
+
+/** 当前待办任务（详情接口下发，含本节点表单和可执行操作） */
+export interface ProcessCurrentTask {
+  taskId: string;
+  /** 处理人登录名；候选池未认领时为空 */
+  taskAssignee?: string | null;
+  /** 代办时是原处理人 */
+  taskOwner?: string | null;
+  delegated?: boolean;
+  formSchema?: string | null;
+  operations?: Operation[];
+}
+
+export interface ProcessDetail {
+  processData: {
+    processInstanceId: string;
+    processName: string;
+    startBy?: string | number;
+    startByName?: string;
+  };
+  processInstanceStatus?: string;
+  formData: ProcessFormData[];
+  currentTask: ProcessCurrentTask[];
+  attachmentCount?: number;
+}
+
+/** 附件来源：发起时上传 / 审批过程中补充 */
+export type AttachmentCategory = 'start' | 'approval';
+
+/** 流程附件（GET /runtime/process/:instanceId/attachments） */
+export interface ProcessAttachmentItem {
+  /** 形如 ATT-12，后缀就是 sys_file.id，取内容前要去掉前缀 */
+  id: string;
+  name: string;
+  /** 字节数（Long 会转成字符串下发） */
+  size?: string | number | null;
+  category: AttachmentCategory;
+  uploaderId?: string | number | null;
+  uploaderName?: string;
+  /** 上传所在节点的 BPMN id；发起附件为空串 */
+  nodeId?: string;
+  /** 上传所在节点名；发起附件为「发起申请」 */
+  nodeName?: string;
+  uploadedAt?: string | null;
+}
+
+export interface ProcessAttachmentPayload {
+  processInstanceId?: string;
+  processName?: string;
+  /**
+   * 注意字段名是后端的拼写 `attachementData`（少一个 h 之后又多个 t），
+   * 不要「修正」成 attachmentData，否则线上永远取不到值。
+   */
+  attachementData?: ProcessAttachmentItem[];
+}
+
+/** 系统用户（GET /api/sys-server/users 列表项，只保留移动端选人要用的字段） */
+export interface SysUser {
+  id: number;
+  username: string;
+  displayName: string;
+  deptId?: number | null;
+  deptName?: string;
+  postNames?: string;
+  status: number;
+}
+
+/** 部门树（GET /api/sys-server/depts） */
+export interface SysDeptNode {
+  id: number;
+  deptName: string;
+  children?: SysDeptNode[];
 }
 
 export interface CurrentUser {

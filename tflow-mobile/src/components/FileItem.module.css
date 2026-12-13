@@ -1,0 +1,98 @@
+/**
+ * 附件行
+ *
+ * 左边是可点的打开区（名字 + 类型/大小/来源），右边是独立的下载按钮。
+ * 下载区做成 36px 的方块，和文件图标同高，触控够用又不抢视觉。
+ */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+}
+
+.main:active {
+  opacity: 0.6;
+}
+
+.icon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  background: var(--brand-50);
+  color: var(--brand-500);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: 13px;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.download:active {
+  background: var(--bg-fill);
+  color: var(--brand-500);
+}
+
+/* 处理中：只禁掉重复点击，不整体变淡——变淡看起来像「被禁用」而不是「正在处理」 */
+.main:disabled,
+.download:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
