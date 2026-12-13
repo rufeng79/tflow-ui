@@ -2,17 +2,18 @@ import { history, useParams } from '@@/exports';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
+  Dialog,
   DotLoading,
   NavBar,
   Popup,
   TextArea,
-  Toast,
 } from 'antd-mobile';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { approveTask, getTaskDetail } from '@/services/runtime';
 import type { Operation } from '@/services/types';
+import { flowNameOf, starterOf } from '@/utils/task';
 import styles from './detail.module.css';
 
 /** 流程变量的值是任意结构，渲染前统一成一行文本 */
@@ -39,6 +40,8 @@ export default function TaskDetailPage() {
 
   const [pendingOp, setPendingOp] = useState<Operation | null>(null);
   const [comment, setComment] = useState('');
+  /** 失败提示走受控 Dialog —— React 19 下 Toast/Dialog 的命令式调用会挂载失败 */
+  const [errorMessage, setErrorMessage] = useState('');
 
   const {
     data: task,
@@ -55,13 +58,12 @@ export default function TaskDetailPage() {
     mutationFn: (variables: { action: string; comment?: string }) =>
       approveTask(id as string, variables),
     onSuccess: () => {
-      Toast.show({ icon: 'success', content: '已提交' });
       // 待办列表可能少了一条，回去要看到最新结果
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       history.back();
     },
     onError: (mutationError: Error) => {
-      Toast.show({ content: mutationError.message });
+      setErrorMessage(mutationError.message || '操作失败，请重试');
     },
   });
 
@@ -105,15 +107,13 @@ export default function TaskDetailPage() {
           <>
             <div className="card">
               <div className={styles.head}>
-                <div className={styles.headTitle}>
-                  {task.flowDefinitionName}
-                </div>
+                <div className={styles.headTitle}>{flowNameOf(task)}</div>
                 <span className="tag tag--neutral">{task.taskName}</span>
               </div>
               <div className={styles.rows}>
                 <div className={styles.row}>
                   <span className={styles.label}>发起人</span>
-                  <span className={styles.value}>{task.startByName}</span>
+                  <span className={styles.value}>{starterOf(task)}</span>
                 </div>
                 <div className={styles.row}>
                   <span className={styles.label}>到达时间</span>
@@ -226,6 +226,14 @@ export default function TaskDetailPage() {
           </Button>
         </div>
       </Popup>
+
+      <Dialog
+        visible={Boolean(errorMessage)}
+        content={errorMessage}
+        closeOnAction
+        onClose={() => setErrorMessage('')}
+        actions={[{ key: 'ok', text: '知道了', bold: true }]}
+      />
     </div>
   );
 }

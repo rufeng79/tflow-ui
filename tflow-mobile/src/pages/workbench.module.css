@@ -71,10 +71,22 @@
 
 /* 待我处理 */
 .pending {
+  display: block;
+  width: 100%;
   margin-top: 12px;
   padding: 16px;
+  border: 0;
   border-radius: var(--r-lg);
   background: linear-gradient(135deg, #f5f9ff 0%, #eaf1ff 100%);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  /* 整块可点，进入待办列表 */
+  cursor: pointer;
+}
+
+.pending:active {
+  background: linear-gradient(135deg, #eef4ff 0%, #e2ecff 100%);
 }
 
 .pendingLabel {
@@ -130,11 +142,21 @@
 .stat {
   position: relative;
   flex: 1;
+  display: block;
   text-align: center;
 }
 
+/* 可点的统计项（我发起的 / 待认领），按下给点反馈 */
+.statLink {
+  cursor: pointer;
+}
+
+.statLink:active {
+  opacity: 0.55;
+}
+
 .stat + .stat::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 3px;
@@ -144,6 +166,7 @@
 }
 
 .statNum {
+  display: block;
   font-size: 18px;
   font-weight: 600;
   color: var(--text-1);
@@ -151,6 +174,7 @@
 }
 
 .statLabel {
+  display: block;
   margin-top: 2px;
   font-size: 12px;
   color: var(--text-3);

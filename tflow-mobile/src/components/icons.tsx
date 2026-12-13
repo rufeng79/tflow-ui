@@ -119,6 +119,15 @@ export function InboxIcon(props: IconProps) {
   );
 }
 
+/** 筛选：漏斗 */
+export function FilterIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 6h16l-6.2 7.2V19l-3.6 1.6v-7.4z" />
+    </Svg>
+  );
+}
+
 export function ChevronRightIcon(props: IconProps) {
   return (
     <Svg size={14} {...props}>

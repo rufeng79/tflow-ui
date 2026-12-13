@@ -45,13 +45,17 @@ export interface NodeHistoryItem {
 export interface TaskItem {
   id: string;
   processInstanceId: string;
-  flowDefinitionName: string;
+  /** 流程名称，如「采购申请」 */
+  flow_name: string;
+  /** 流程分类，如「采购管理」「财务」，用于待办列表筛选 */
+  category?: string;
   flowKey: string;
   taskName: string;
   taskKey: string;
   taskAssignee?: string;
   startBy: number;
-  startByName: string;
+  /** 发起人姓名 */
+  start_by_name: string;
   assignee: string;
   assigneeName: string;
   /** 处理人是否就是发起人：0 否 / 1 是 */
@@ -62,6 +66,13 @@ export interface TaskItem {
   /** 只有详情接口返回；空数组表示该任务不允许审批操作 */
   operations?: Operation[];
   nodeHistories?: NodeHistoryItem[];
+  /**
+   * @deprecated 后端已改用 flow_name，保留只为过渡期兜底，
+   * 业务代码统一走 utils/task.ts 的 flowNameOf()。
+   */
+  flowDefinitionName?: string;
+  /** @deprecated 同上，改用 start_by_name / starterOf() */
+  startByName?: string;
 }
 
 export interface ApprovalParams {

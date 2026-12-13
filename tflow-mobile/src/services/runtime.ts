@@ -6,11 +6,15 @@ import type { ApprovalParams, PageData, TaskItem, TaskListType } from './types';
  *
  * GET /api/bpm-server/runtime/tasks?type=todo|started|unassigned
  * 列表接口不返回 operations 和 nodeHistories，只有详情接口返回。
+ *
+ * keyword 同时匹配流程名称和发起人；category 取字典 flow_category 的 value。
  */
 export function listMyTasks(params: {
   type: TaskListType;
   page?: number;
   size?: number;
+  keyword?: string;
+  category?: string | null;
 }): Promise<PageData<TaskItem>> {
   return request<PageData<TaskItem>>({
     url: '/api/bpm-server/runtime/tasks',

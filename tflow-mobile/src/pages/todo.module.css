@@ -1,30 +1,274 @@
-.navbar {
-  background: var(--bg-card);
+.page {
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+/* ---------- 吸顶区：标题 + 搜索 + 分段 ---------- */
+.top {
   position: sticky;
   top: 0;
-  z-index: 20;
-  border-bottom: 1px solid var(--line);
-}
-
-.tabs {
+  z-index: 30;
+  padding-top: env(safe-area-inset-top);
   background: var(--bg-card);
-  position: sticky;
-  top: 45px;
-  z-index: 19;
 }
 
-.mine {
-  font-size: 14px;
-  color: var(--brand-500);
-  padding-right: 4px;
-}
-
-.list {
-  padding: 12px var(--gutter) 24px;
+.navbar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px 0 var(--gutter);
+}
+
+.navSide {
+  width: 76px;
+  flex: 0 0 auto;
+}
+
+.navTitle {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.navActions {
+  flex: 0 0 auto;
+  width: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.navButton {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* 已设置分类筛选：图标变品牌色并带一个小红点 */
+.navButtonActive {
+  color: var(--brand-500);
+  position: relative;
+}
+
+.filterDot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* 搜索框 */
+.searchWrap {
+  padding: 2px var(--gutter) 10px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+  color: var(--text-3);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-1);
+}
+
+.searchInput::placeholder {
+  color: var(--text-3);
+}
+
+.searchClear {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-4);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+/* 分段：待我处理 / 我发起的 / 待认领 */
+.segments {
+  display: flex;
+  gap: 4px;
+  margin: 0 var(--gutter);
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-fill);
+}
+
+.segment {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmentActive {
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.segmentCount {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.segmentCountActive {
+  color: var(--brand-500);
+}
+
+/* 当前生效的分类筛选 */
+.activeFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--gutter) 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.activeFilterText {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--brand-50);
+  color: var(--brand-500);
+}
+
+.activeFilterClear {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+/* ---------- 分类筛选面板 ---------- */
+.sheet {
+  padding: 16px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.sheetReset {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  min-height: 60vh;
+  margin-top: 16px;
+}
+
+.category {
+  min-width: 72px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.categoryActive {
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  color: var(--brand-500);
+  font-weight: 500;
+}
+
+.sheetEmpty {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---------- 列表 ---------- */
+.body {
+  padding: 4px 0 24px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--gutter) 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.groupBody {
+  margin: 0 12px 8px;
+  background: var(--bg-card);
+  border-radius: var(--r-lg);
+  overflow: hidden;
 }
 
 .center {
@@ -34,4 +278,11 @@
   justify-content: center;
   color: var(--text-3);
   font-size: 13px;
+}
+
+.more {
+  padding: 14px 0 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
 }

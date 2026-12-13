@@ -1,6 +1,5 @@
 import { history } from '@@/exports';
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import {
   BellIcon,
   ChevronRightIcon,
@@ -15,13 +14,23 @@ import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { getCurrentUser } from '@/services/auth';
 import { listMyTasks } from '@/services/runtime';
 import type { TaskItem } from '@/services/types';
+import {
+  EMPTY_VALUE,
+  flowNameOf,
+  formatAmount,
+  formatAttachments,
+  formatRemaining,
+  isUrgent,
+  pickVariable,
+  relativeTime,
+  starterOf,
+} from '@/utils/task';
 import styles from './workbench.module.css';
 
 /** 后端 currentUser 暂未下发部门/职位，先占位 */
 const ORG_PLACEHOLDER = '部门 · 职位';
 /** 消息未读数暂无接口，先占位 */
 const MESSAGE_BADGE_PLACEHOLDER = 3;
-const EMPTY_VALUE = '—';
 const RECENT_LIMIT = 3;
 
 const QUICK_ACTIONS = [
@@ -68,74 +77,6 @@ function formatCount(value?: number): string {
   return value === undefined ? EMPTY_VALUE : String(value);
 }
 
-/** 取流程变量里第一个命中关键字的字段（后端表单字段名不固定） */
-function pickVariable(
-  variables: Record<string, unknown> | undefined,
-  keywords: string[],
-): unknown {
-  if (!variables) return undefined;
-  const hit = Object.entries(variables).find(([key]) =>
-    keywords.some((keyword) => key.includes(keyword)),
-  );
-  return hit?.[1];
-}
-
-function formatAmount(variables?: Record<string, unknown>): string {
-  const raw = pickVariable(variables, ['金额', 'amount']);
-  if (raw === undefined || raw === null || raw === '') return '';
-  const text = String(raw).replace(/,/g, '').trim();
-  const num = Number(text);
-  if (!Number.isFinite(num)) return String(raw);
-  return `¥ ${num.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`;
-}
-
-function formatAttachments(variables?: Record<string, unknown>): string {
-  const raw = pickVariable(variables, ['附件']);
-  if (raw === undefined || raw === null || raw === '') return '';
-  if (Array.isArray(raw)) {
-    return raw.length > 0 ? `${raw.length} 个附件` : '';
-  }
-  const text = String(raw);
-  return /个$/.test(text) ? text : `${text} 个附件`;
-}
-
-function isUrgent(variables?: Record<string, unknown>): boolean {
-  const raw = pickVariable(variables, ['紧急', 'urgency', 'priority']);
-  if (raw === undefined || raw === null) return false;
-  const text = String(raw);
-  return ['紧急', '加急', '高', 'urgent', 'high'].some((key) =>
-    text.includes(key),
-  );
-}
-
-/** 截止时间倒计时；没有截止字段就不展示，等后端补 SLA 信息 */
-function formatRemaining(variables?: Record<string, unknown>): string {
-  const raw = pickVariable(variables, ['截止', '期限', 'due']);
-  if (raw === undefined || raw === null || raw === '') return '';
-  const due = dayjs(String(raw));
-  if (!due.isValid()) return '';
-  const minutes = due.diff(dayjs(), 'minute');
-  if (minutes < 0) return '已超时';
-  if (minutes < 60) return `剩余 ${Math.max(1, minutes)} 分钟`;
-  const hours = Math.ceil(minutes / 60);
-  if (hours < 48) return `剩余 ${hours} 小时`;
-  return `剩余 ${Math.floor(hours / 24)} 天`;
-}
-
-function relativeTime(value: string): string {
-  if (!value) return '';
-  const time = dayjs(value);
-  if (!time.isValid()) return '';
-  const minutes = dayjs().diff(time, 'minute');
-  if (minutes < 1) return '刚刚';
-  if (minutes < 60) return `${minutes} 分钟前`;
-  const hours = dayjs().diff(time, 'hour');
-  if (hours < 24) return `${hours} 小时前`;
-  const days = dayjs().diff(time, 'day');
-  if (days < 7) return `${days} 天前`;
-  return time.format('MM-DD');
-}
-
 function RecentTaskRow({ task }: { task: TaskItem }) {
   const amount = formatAmount(task.variables);
   const attachments = formatAttachments(task.variables);
@@ -149,14 +90,14 @@ function RecentTaskRow({ task }: { task: TaskItem }) {
       onClick={() => history.push(`/detail/${task.id}`)}
     >
       <div className={styles.taskHead}>
-        <div className={styles.taskTitle}>{task.flowDefinitionName}</div>
+        <div className={styles.taskTitle}>{flowNameOf(task)}</div>
         <div className={styles.taskTime}>{relativeTime(task.createTime)}</div>
       </div>
 
       <div className={styles.taskMeta}>
         <span className={styles.nodeTag}>{task.taskName}</span>
         <span className={styles.metaDot}>·</span>
-        <span>{task.startByName} 发起</span>
+        <span>{starterOf(task)} 发起</span>
         {environment ? (
           <>
             <span className={styles.metaDot}>·</span>
@@ -247,44 +188,59 @@ export default function WorkbenchPage() {
       </header>
 
       <div className={styles.body}>
-        <section className={styles.pending}>
-          <div className={styles.pendingLabel}>
+        {/* 整块卡片都可以点进待办；下面的数字各自跳到对应 Tab */}
+        <button
+          type="button"
+          className={styles.pending}
+          onClick={() => history.push('/todo')}
+        >
+          <span className={styles.pendingLabel}>
             <ClockIcon size={13} />
             待我处理
-          </div>
-          <div className={styles.pendingMain}>
+          </span>
+          <span className={styles.pendingMain}>
             <span className={styles.pendingNum}>
               {formatCount(pendingTotal)}
             </span>
             <span className={styles.pendingUnit}>项</span>
-            <button
-              type="button"
-              className={styles.pendingAction}
-              onClick={() => history.push('/todo')}
-            >
+            <span className={styles.pendingAction}>
               立即处理
               <ChevronRightIcon />
-            </button>
-          </div>
+            </span>
+          </span>
 
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <div className={styles.statNum}>{formatCount(startedTotal)}</div>
-              <div className={styles.statLabel}>我发起的</div>
-            </div>
-            <div className={styles.stat}>
-              <div className={styles.statNum}>
+          <span className={styles.stats}>
+            <span
+              className={`${styles.stat} ${styles.statLink}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                history.push('/todo?type=started');
+              }}
+            >
+              <span className={styles.statNum}>
+                {formatCount(startedTotal)}
+              </span>
+              <span className={styles.statLabel}>我发起的</span>
+            </span>
+            <span
+              className={`${styles.stat} ${styles.statLink}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                history.push('/todo?type=unassigned');
+              }}
+            >
+              <span className={styles.statNum}>
                 {formatCount(unassignedTotal)}
-              </div>
-              <div className={styles.statLabel}>待认领</div>
-            </div>
-            <div className={styles.stat}>
-              {/* 本月已办：后端暂无统计接口，先占位 */}
-              <div className={styles.statNum}>{EMPTY_VALUE}</div>
-              <div className={styles.statLabel}>本月已办</div>
-            </div>
-          </div>
-        </section>
+              </span>
+              <span className={styles.statLabel}>待认领</span>
+            </span>
+            {/* 本月已办：后端暂无统计接口，先占位 */}
+            <span className={styles.stat}>
+              <span className={styles.statNum}>{EMPTY_VALUE}</span>
+              <span className={styles.statLabel}>本月已办</span>
+            </span>
+          </span>
+        </button>
 
         <section className={styles.quick}>
           {QUICK_ACTIONS.map(({ key, label, path, Icon, primary }) => (

@@ -1,32 +1,54 @@
-.card {
-  background: var(--bg-card);
-  border-radius: var(--r-md);
+/* 待办列表行 —— 组内用细线分隔，外层的白卡片由页面提供 */
+.row {
+  display: block;
+  width: 100%;
   padding: 14px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
-.card:active {
+.row:active {
   background: var(--bg-soft);
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
 }
 
 .head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 10px;
 }
 
 .title {
+  flex: 1;
+  min-width: 0;
   font-size: 15px;
   font-weight: 500;
-  color: var(--text-1);
   line-height: 1.4;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
 }
 
 .meta {
-  margin-top: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 6px;
   font-size: 12px;
   color: var(--text-3);
   min-width: 0;
@@ -41,12 +63,69 @@
 }
 
 .foot {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tags {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--bg-fill);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.brand {
+  background: var(--brand-50);
+  color: var(--brand-500);
+}
+
+/* 「处理人即发起人」这类说明文字，弱化为纯文本，不抢标签的注意力 */
+.hint {
+  font-size: 11px;
   color: var(--text-3);
+  white-space: nowrap;
+}
+
+.amount {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+
+.action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--brand-500);
+  white-space: nowrap;
 }
