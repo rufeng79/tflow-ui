@@ -16,6 +16,12 @@ export function isDevPreview(): boolean {
   return new URLSearchParams(window.location.search).has(PREVIEW_FLAG);
 }
 
+/** 相对当前时间生成 mock 时间，让“10 分钟前”“剩余 2 小时”始终成立 */
+const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000).toISOString();
+const hoursLater = (hours: number) =>
+  new Date(Date.now() + hours * 3_600_000).toISOString();
+
 const mockTasks = [
   {
     id: 'TASK-1001',
@@ -28,14 +34,16 @@ const mockTasks = [
     assignee: 'zhangsan',
     assigneeName: '张三',
     startBy: 1,
-    createTime: '2026-12-02T09:12:00',
+    createTime: minutesAgo(10),
     sameAsStarter: 0,
     variables: {
       申请事由: '研发部采购 4 台 27 寸显示器，用于新入职同事工位',
       采购金额: '12,800.00',
       期望到货: '2026-12-15',
       供应商: '北京星辰科技有限公司',
-      紧急程度: '普通',
+      紧急程度: '加急',
+      附件数量: '3',
+      截止时间: hoursLater(2),
     },
     operations: [
       { code: 'pass', name: '通过', buttonType: 'primary' as const },
@@ -70,7 +78,7 @@ const mockTasks = [
     assignee: 'zhangsan',
     assigneeName: '张三',
     startBy: 1,
-    createTime: '2026-12-02T08:40:00',
+    createTime: minutesAgo(42),
     sameAsStarter: 0,
     variables: {
       请假类型: '年假',
@@ -91,7 +99,7 @@ const mockTasks = [
     assignee: 'zhangsan',
     assigneeName: '张三',
     startBy: 1,
-    createTime: '2026-12-01T18:05:00',
+    createTime: minutesAgo(120),
     sameAsStarter: 1,
     variables: {
       报销类型: '差旅费',

@@ -2,6 +2,7 @@ import { history } from '@@/exports';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Dialog, List, NavBar } from 'antd-mobile';
 import { useState } from 'react';
+import { TabBar } from '@/components/TabBar';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { getCurrentUser, logout } from '@/services/auth';
 import { redirectToLogin } from '@/services/request';
@@ -94,6 +95,8 @@ export default function MinePage() {
           ],
         ]}
       />
+
+      <TabBar active="mine" />
     </div>
   );
 }

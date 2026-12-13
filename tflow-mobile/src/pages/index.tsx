@@ -8,7 +8,7 @@ export default function IndexPage() {
     (async () => {
       const loggedIn = await isLoggedIn();
       if (loggedIn) {
-        history.replace('/todo');
+        history.replace('/workbench');
       } else {
         redirectToLogin();
       }

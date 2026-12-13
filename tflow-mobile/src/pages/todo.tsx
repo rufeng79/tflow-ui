@@ -1,4 +1,3 @@
-import { history } from '@@/exports';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   DotLoading,
@@ -9,6 +8,7 @@ import {
   Tabs,
 } from 'antd-mobile';
 import { useState } from 'react';
+import { TabBar } from '@/components/TabBar';
 import { TaskCard } from '@/components/TaskCard';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { listMyTasks } from '@/services/runtime';
@@ -17,9 +17,17 @@ import styles from './todo.module.css';
 
 const PAGE_SIZE = 20;
 
+/** 支持 /todo?type=started 这类深链（工作台「我发起的」入口） */
+function initialType(): TaskListType {
+  if (typeof window === 'undefined') return 'todo';
+  const query = window.location.hash.split('?')[1] ?? '';
+  const type = new URLSearchParams(query).get('type');
+  return type === 'started' || type === 'unassigned' ? type : 'todo';
+}
+
 export default function TodoPage() {
   const ready = useAuthGuard();
-  const [type, setType] = useState<TaskListType>('todo');
+  const [type, setType] = useState<TaskListType>(initialType);
 
   const {
     data,
@@ -49,15 +57,7 @@ export default function TodoPage() {
 
   return (
     <div className="page">
-      <NavBar
-        className={styles.navbar}
-        back={null}
-        right={
-          <span className={styles.mine} onClick={() => history.push('/mine')}>
-            我的
-          </span>
-        }
-      >
+      <NavBar className={styles.navbar} back={null}>
         待办
       </NavBar>
 
@@ -116,6 +116,8 @@ export default function TodoPage() {
           )}
         </div>
       </PullToRefresh>
+
+      <TabBar active="todo" todoBadge={data?.pages[0]?.total} />
     </div>
   );
 }
