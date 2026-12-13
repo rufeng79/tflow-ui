@@ -42,9 +42,9 @@ const QUICK_ACTIONS = [
     primary: true,
   },
   {
-    key: 'search',
+    key: 'query',
     label: '流程查询',
-    path: '/search',
+    path: '/query',
     Icon: SearchIcon,
     primary: false,
   },

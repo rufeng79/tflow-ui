@@ -34,6 +34,8 @@ interface Props {
   /** 提交校验后置 true：必填未填的字段标红 */
   showErrors?: boolean;
   onNotice?: (message: string) => void;
+  /** 字段名已经在外面（卡片标题）展示了，隐藏行内标签，避免重复 */
+  hideLabel?: boolean;
 }
 
 /** 多选值的最大数量不做限制，但 UI 上按数组处理 */
@@ -53,6 +55,7 @@ export default function MobileForm({
   onChange,
   showErrors = false,
   onNotice,
+  hideLabel = false,
 }: Props) {
   const [pickerPath, setPickerPath] = useState<string | null>(null);
   const [uploadingPath, setUploadingPath] = useState<string | null>(null);
@@ -106,8 +109,8 @@ export default function MobileForm({
   const renderValue = (field: SchemaField) => {
     const value = getValueByPath(values, field.path);
 
-    // Upload 字段，以及 schema 里没覆盖但值是附件数组的变量（老流程变量常常这样）
-    const files = fileListOf(value);
+    // Upload 字段放宽；其余字段靠值猜，必须带 Upload 特征，否则明细行会被当附件
+    const files = fileListOf(value, { strict: field.component !== 'upload' });
     if (field.component === 'upload' || files.length > 0) {
       if (files.length === 0) return <span className={styles.empty}>—</span>;
       return (
@@ -127,10 +130,16 @@ export default function MobileForm({
       );
     }
 
+    // 明细表：列名用 schema 里子字段的 title（没配 title 才退回键名）
+    const labels = field.itemFields
+      ? Object.fromEntries(
+          field.itemFields.map((item) => [item.key, item.label]),
+        )
+      : undefined;
     const table = Array.isArray(value)
-      ? buildArrayTable(value)
+      ? buildArrayTable(value, labels)
       : isPlainObject(value)
-        ? buildArrayTable([value])
+        ? buildArrayTable([value], labels)
         : undefined;
     if (table) {
       return (
@@ -192,6 +201,134 @@ export default function MobileForm({
   const renderControl = (field: SchemaField) => {
     const raw = getValueByPath(values, field.path);
     const invalid = showErrors && field.required && isEmptyValue(raw);
+
+    // 对象数组（明细表）：一行一张卡，名称独占一行，数量/金额并排
+    if (field.component === 'array') {
+      const list = Array.isArray(raw) ? raw.filter(isPlainObject) : [];
+      const itemFields = field.itemFields ?? [];
+      const primary =
+        itemFields.find((item) => item.component !== 'number') ?? itemFields[0];
+      const rest = itemFields.filter((item) => item !== primary);
+      const amountKey = itemFields.find(
+        (item) =>
+          item.component === 'number' &&
+          /金额|amount|money|price|小计|subtotal/i.test(
+            `${item.label}${item.key}`,
+          ),
+      )?.key;
+      const total = amountKey
+        ? list.reduce((sum, item) => {
+            const num = Number(item[amountKey]);
+            return sum + (Number.isFinite(num) ? num : 0);
+          }, 0)
+        : undefined;
+
+      const updateItem = (index: number, key: string, value: unknown) => {
+        onChange?.(
+          field.path,
+          list.map((item, i) =>
+            i === index ? { ...item, [key]: value } : item,
+          ),
+        );
+      };
+
+      return (
+        <div className={styles.items}>
+          {list.map((item, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 明细行无稳定 id，顺序即业务顺序
+            <div className={styles.itemCard} key={index}>
+              <div className={styles.itemTop}>
+                {primary && (
+                  <input
+                    className={styles.itemName}
+                    type="text"
+                    value={
+                      item[primary.key] === undefined ||
+                      item[primary.key] === null
+                        ? ''
+                        : String(item[primary.key])
+                    }
+                    placeholder={primary.placeholder ?? primary.label}
+                    onChange={(event) =>
+                      updateItem(index, primary.key, event.target.value)
+                    }
+                  />
+                )}
+                <button
+                  type="button"
+                  className={styles.itemDel}
+                  aria-label="删除该行"
+                  onClick={() =>
+                    onChange?.(
+                      field.path,
+                      list.filter((_, i) => i !== index),
+                    )
+                  }
+                >
+                  <CloseIcon size={13} />
+                </button>
+              </div>
+
+              {rest.length > 0 && (
+                <div className={styles.itemBottom}>
+                  {rest.map((sub) => (
+                    <label className={styles.miniField} key={sub.key}>
+                      <span>{sub.label}</span>
+                      <input
+                        type="text"
+                        inputMode={
+                          sub.component === 'number' ? 'decimal' : 'text'
+                        }
+                        value={
+                          item[sub.key] === undefined || item[sub.key] === null
+                            ? ''
+                            : String(item[sub.key])
+                        }
+                        placeholder={sub.placeholder ?? '0'}
+                        onChange={(event) => {
+                          const text = event.target.value;
+                          if (sub.component !== 'number') {
+                            updateItem(index, sub.key, text);
+                            return;
+                          }
+                          const num = Number(text);
+                          updateItem(
+                            index,
+                            sub.key,
+                            text === '' || !Number.isFinite(num) ? text : num,
+                          );
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className={styles.addRow}
+            onClick={() => onChange?.(field.path, [...list, {}])}
+          >
+            <PlusIcon size={13} />
+            添加一行
+          </button>
+
+          {total !== undefined && total > 0 && (
+            <div className={styles.sumLine}>
+              合计
+              <span className={styles.sumValue}>
+                ¥&nbsp;
+                {total.toLocaleString('zh-CN', {
+                  maximumFractionDigits: 2,
+                })}
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
 
     if (field.component === 'upload') {
       const files = fileListOf(raw);
@@ -369,14 +506,19 @@ export default function MobileForm({
       <div className={styles.list}>
         {fields.map((field) => {
           const value = getValueByPath(values, field.path);
+          const labels = field.itemFields
+            ? Object.fromEntries(
+                field.itemFields.map((item) => [item.key, item.label]),
+              )
+            : undefined;
           const table = Array.isArray(value)
-            ? buildArrayTable(value)
+            ? buildArrayTable(value, labels)
             : isPlainObject(value)
-              ? buildArrayTable([value])
+              ? buildArrayTable([value], labels)
               : undefined;
           const block =
             field.component === 'upload' ||
-            fileListOf(value).length > 0 ||
+            fileListOf(value, { strict: true }).length > 0 ||
             Boolean(table) ||
             (typeof value === 'string' && value.length > 28);
 
@@ -398,10 +540,12 @@ export default function MobileForm({
     <div className={styles.list}>
       {fields.map((field) => (
         <div key={field.path} className={styles.field}>
-          <span className={styles.fieldLabel}>
-            {field.label}
-            {field.required && <i className={styles.required}>*</i>}
-          </span>
+          {!hideLabel && (
+            <span className={styles.fieldLabel}>
+              {field.label}
+              {field.required && <i className={styles.required}>*</i>}
+            </span>
+          )}
           {renderControl(field)}
           {showErrors &&
             field.required &&

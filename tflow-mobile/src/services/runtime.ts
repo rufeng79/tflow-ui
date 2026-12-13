@@ -6,8 +6,12 @@ import type {
   PageData,
   ProcessAttachmentPayload,
   ProcessDetail,
+  ProcessInstanceItem,
   ProcessNodeTrace,
   ReturnTarget,
+  StartableProcess,
+  StartFormPayload,
+  StartProcessParams,
   TaskItem,
   TaskListType,
 } from './types';
@@ -167,5 +171,74 @@ export function uploadFile(file: File): Promise<FileInfo> {
     url: '/api/bpm-server/files',
     method: 'POST',
     formData: form,
+  });
+}
+
+/**
+ * 可发起的流程列表
+ *
+ * GET /api/bpm-server/runtime/process/startable
+ * 只返回已部署版本；name 是流程名模糊匹配，category 是流程分类。
+ */
+export function listStartableProcesses(params?: {
+  page?: number;
+  size?: number;
+  name?: string;
+  category?: string;
+}): Promise<PageData<StartableProcess>> {
+  return request<PageData<StartableProcess>>({
+    url: '/api/bpm-server/runtime/process/startable',
+    params: { ...params },
+  });
+}
+
+/**
+ * 启动表单：流程基本信息 + 初始表单 schema
+ *
+ * GET /api/bpm-server/runtime/process/:flowKey/start-form
+ * 流程没配初始表单时 formId / formSchema 为空，可以直接发起。
+ */
+export function getProcessStartForm(
+  flowKey: string,
+): Promise<StartFormPayload> {
+  return request<StartFormPayload>({
+    url: `/api/bpm-server/runtime/process/${encodeURIComponent(
+      flowKey,
+    )}/start-form`,
+  });
+}
+
+/** 发起流程：创建实例，返回实例 id */
+export function startProcess(
+  body: StartProcessParams,
+): Promise<{ id: string }> {
+  return request<{ id: string }>({
+    url: '/api/bpm-server/runtime/process/start',
+    method: 'POST',
+    data: body,
+  });
+}
+
+/**
+ * 流程实例列表（流程查询）
+ *
+ * GET /api/bpm-server/runtime/process/instances
+ * status 支持逗号串；running 与其它状态互斥，不能混传。
+ */
+export function listProcessInstances(params?: {
+  page?: number;
+  size?: number;
+  processInstanceId?: string;
+  startByName?: string;
+  assigneeName?: string;
+  status?: string;
+  startTimeStart?: string;
+  startTimeEnd?: string;
+  endTimeStart?: string;
+  endTimeEnd?: string;
+}): Promise<PageData<ProcessInstanceItem>> {
+  return request<PageData<ProcessInstanceItem>>({
+    url: '/api/bpm-server/runtime/process/instances',
+    params: { ...params },
   });
 }

@@ -1,0 +1,259 @@
+/**
+ * 发起流程列表
+ *
+ * 结构照设计稿 start.html：吸顶搜索 + 最近使用横滑卡 + 分类分组列表。
+ * 分类标题不吸顶（列表不长，吸顶反而遮挡），图标色按分类稳定取。
+ */
+
+.page {
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+/* ---------- 吸顶：标题 + 搜索 ---------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 var(--gutter);
+}
+
+.navTitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 var(--gutter) 12px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+}
+
+.searchIcon {
+  flex: 0 0 auto;
+  display: flex;
+  color: var(--text-3);
+}
+
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-1);
+  -webkit-appearance: none;
+}
+
+.searchInput::placeholder {
+  color: var(--text-3);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ---------- 列表 ---------- */
+
+.body {
+  padding: 0 var(--gutter) 20px;
+}
+
+.sectionLabel {
+  padding: 14px 4px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-3);
+}
+
+/* 最近使用：横滑卡片 */
+.recent {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0 4px;
+  scrollbar-width: none;
+}
+
+.recent::-webkit-scrollbar {
+  display: none;
+}
+
+.recentItem {
+  flex: 0 0 auto;
+  width: 96px;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+}
+
+.recentItem:active {
+  opacity: 0.7;
+}
+
+.recentIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recentName {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 分类标题 */
+.catTitle {
+  padding: 18px 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-3);
+}
+
+.flowList {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.flowCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.flowCell + .flowCell {
+  border-top: 1px solid var(--line);
+}
+
+.flowCell:active {
+  background: var(--bg-soft);
+}
+
+.flowIcon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flowMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.flowName {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flowDesc {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flowArrow {
+  flex: 0 0 auto;
+  display: flex;
+  color: var(--text-4);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.empty {
+  padding: 48px 0;
+}
+
+/* ---------- 分类配色（与设计稿 bg-blue / bg-teal … 一致） ---------- */
+
+.tone_blue {
+  background: #eaf2ff;
+  color: #1668dc;
+}
+
+.tone_teal {
+  background: #e6f7f4;
+  color: #0d9488;
+}
+
+.tone_amber {
+  background: #fff6e6;
+  color: #b45309;
+}
+
+.tone_violet {
+  background: #f1edff;
+  color: #6d48d7;
+}
+
+.tone_rose {
+  background: #ffeff1;
+  color: #c2415a;
+}
+
+.tone_gray {
+  background: var(--bg-fill);
+  color: var(--text-2);
+}

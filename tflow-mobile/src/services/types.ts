@@ -252,3 +252,83 @@ export interface CurrentUser {
   phone?: string | null;
   tenantId?: string | number;
 }
+
+/* ==========================================================================
+   发起流程 / 流程查询
+   ========================================================================== */
+
+/**
+ * 可发起的流程（流程定义 + 已部署版本）
+ *
+ * GET /api/bpm-server/runtime/process/startable
+ * 只下发已部署（status=1）的版本，deployedVersionId 是发起时要带上的版本 id。
+ */
+export interface StartableProcess {
+  id: number;
+  flowKey: string;
+  name: string;
+  category?: string;
+  description?: string;
+  deployedVersionId: number;
+  deployedVersionName: string;
+}
+
+/**
+ * 启动表单（含 schema）
+ *
+ * GET /api/bpm-server/runtime/process/:flowKey/start-form
+ * 一次拿齐「流程基本信息 + 初始表单 schema」，不用像 Web 端那样
+ * 先查版本再查表单两跳。
+ */
+export interface StartFormPayload {
+  flowDefinitionId: number;
+  flowVersionId: number;
+  /** 启动了初始表单时才有；没配表单时后端不给这个字段 */
+  formId?: number;
+  formName?: string;
+  flowName: string;
+  category?: string;
+  versionName?: string;
+  /** 表单设计器产出的 formily schema（JSON 字符串） */
+  formSchema?: string;
+}
+
+/** 发起流程请求体 POST /api/bpm-server/runtime/process/start */
+export interface StartProcessParams {
+  flowDefinitionId: number;
+  flowVersionId: number;
+  /** 没配初始表单时传 null */
+  formId: number | null;
+  variables: Record<string, unknown> | null;
+  /** 「添加附件」上传的附件 id：后端写进实例附件列表 */
+  attachmentIds?: Array<string | number>;
+  /** 表单 Upload 字段里的附件 id：只绑到实例上，不进附件列表 */
+  extAttachmentIds?: Array<string | number>;
+  /** 发起备注（选填），后端以 start_remark 写进流程变量 */
+  remark?: string;
+}
+
+export type ProcessStatus = 'running' | 'completed' | 'rejected' | 'cancelled';
+
+/**
+ * 流程实例列表项
+ *
+ * GET /api/bpm-server/runtime/process/instances
+ * 只带列表需要的字段：当前处理人 / 当前节点只有 running 才有值；
+ * endTime 只有 completed / rejected / cancelled 才有值。
+ */
+export interface ProcessInstanceItem {
+  id: string;
+  flowDefinitionId: number;
+  flowVersionId: number;
+  flowKey: string;
+  flowDefinitionName: string;
+  startBy: number;
+  startByName: string;
+  startTime: string;
+  status: ProcessStatus;
+  currentAssignee?: number;
+  currentAssigneeName?: string;
+  currentTaskName?: string;
+  endTime?: string;
+}

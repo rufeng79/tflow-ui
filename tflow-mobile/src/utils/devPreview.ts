@@ -249,6 +249,181 @@ const MOCK_FLOW_CATEGORY = [
   { label: '研发管理', value: 'rd' },
 ];
 
+/** 可发起的流程（GET /runtime/process/startable） */
+const MOCK_STARTABLE = [
+  {
+    id: 1,
+    flowKey: 'purchase',
+    name: '采购申请',
+    category: '采购管理',
+    description: '部门经理 → 财务 → 分管副总 · 平均 2 天',
+    deployedVersionId: 11,
+    deployedVersionName: 'v3',
+  },
+  {
+    id: 2,
+    flowKey: 'expense',
+    name: '差旅报销',
+    category: '财务管理',
+    description: '财务复核 → 出纳付款 · 平均 1 天',
+    deployedVersionId: 21,
+    deployedVersionName: 'v2',
+  },
+  {
+    id: 3,
+    flowKey: 'leave',
+    name: '请假申请',
+    category: '人事管理',
+    description: '部门经理 → 人事备案 · 平均 4 小时',
+    deployedVersionId: 31,
+    deployedVersionName: 'v5',
+  },
+  {
+    id: 4,
+    flowKey: 'onboard',
+    name: '转正申请',
+    category: '人事管理',
+    description: '直属主管 → 部门经理 → HRBP',
+    deployedVersionId: 41,
+    deployedVersionName: 'v1',
+  },
+  {
+    id: 5,
+    flowKey: 'release',
+    name: '上线申请',
+    category: '研发管理',
+    description: '研发自测 → 测试验证 → 运维发布',
+    deployedVersionId: 51,
+    deployedVersionName: 'v4',
+  },
+  {
+    id: 6,
+    flowKey: 'seal',
+    name: '用章申请',
+    category: '行政管理',
+    description: '行政审核 → 法务确认 · 平均 1 天',
+    deployedVersionId: 61,
+    deployedVersionName: 'v2',
+  },
+  {
+    id: 7,
+    flowKey: 'card',
+    name: '名片印制申请',
+    category: '行政管理',
+    description: '行政审核 · 平均 1 天',
+    deployedVersionId: 71,
+    deployedVersionName: 'v1',
+  },
+];
+
+/**
+ * 启动表单（GET /runtime/process/:flowKey/start-form）
+ *
+ * 特意带一个 items.properties 的对象数组：发起页要能逐行填写明细，
+ * 没有 items 的话只会渲染成一行文本输入框。
+ */
+const MOCK_LAUNCH_FORM = JSON.stringify({
+  schema: {
+    type: 'object',
+    properties: {
+      reason: {
+        type: 'string',
+        title: '申请事由',
+        required: true,
+        'x-component': 'Input.TextArea',
+        'x-component-props': {
+          placeholder: '说明申请背景与用途，不少于 10 个字',
+        },
+      },
+      purchaseType: {
+        type: 'string',
+        title: '采购类型',
+        required: true,
+        'x-component': 'Select',
+        enum: [
+          { label: '服务器', value: 'server' },
+          { label: '办公用品', value: 'office' },
+          { label: '云资源', value: 'cloud' },
+        ],
+      },
+      expectDate: {
+        type: 'string',
+        title: '期望到货日期',
+        'x-component': 'DatePicker',
+      },
+      items: {
+        type: 'array',
+        title: '采购明细',
+        'x-component': 'ArrayTable',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', title: '商品名称' },
+            qty: { type: 'number', title: '数量' },
+            amount: { type: 'number', title: '金额' },
+          },
+        },
+      },
+    },
+  },
+});
+
+/** 流程实例列表（GET /runtime/process/instances） */
+const MOCK_INSTANCES = [
+  {
+    id: 'PROC-622aa3e4-f6d3-11f1-8370-66ddbce6c94d',
+    flowDefinitionId: 1,
+    flowVersionId: 11,
+    flowKey: 'purchase',
+    flowDefinitionName: '采购申请',
+    startBy: 1,
+    startByName: '张伟',
+    startTime: '2026-12-01T10:24:00.000Z',
+    status: 'running',
+    currentAssignee: 2,
+    currentAssigneeName: '李四',
+    currentTaskName: '部门经理审批',
+  },
+  {
+    id: 'PROC-8f21c0a8-f6d3-11f1-8370-66ddbce6c94d',
+    flowDefinitionId: 2,
+    flowVersionId: 21,
+    flowKey: 'expense',
+    flowDefinitionName: '差旅报销',
+    startBy: 3,
+    startByName: '陈明',
+    startTime: '2026-11-29T09:12:00.000Z',
+    status: 'completed',
+    endTime: '2026-11-30T16:40:00.000Z',
+  },
+  {
+    id: 'PROC-1c9b7e32-f6d4-11f1-8370-66ddbce6c94d',
+    flowDefinitionId: 6,
+    flowVersionId: 61,
+    flowKey: 'seal',
+    flowDefinitionName: '用章申请',
+    startBy: 4,
+    startByName: '李静',
+    startTime: '2026-12-01T09:42:00.000Z',
+    status: 'running',
+    currentAssignee: 1,
+    currentAssigneeName: '张三',
+    currentTaskName: '法务确认',
+  },
+  {
+    id: 'PROC-3d5f9a10-f6d4-11f1-8370-66ddbce6c94d',
+    flowDefinitionId: 5,
+    flowVersionId: 51,
+    flowKey: 'release',
+    flowDefinitionName: '上线申请',
+    startBy: 5,
+    startByName: '赵雪',
+    startTime: '2026-11-30T14:08:00.000Z',
+    status: 'rejected',
+    endTime: '2026-12-01T11:20:00.000Z',
+  },
+];
+
 /**
  * 节点轨迹假数据（GET /runtime/process/:id/nodes）
  *
@@ -271,6 +446,56 @@ const MOCK_NODE_TRACE: Record<string, unknown[]> = {
       nodeName: '部门经理审批',
       assignee: 'zhangsan',
       startTime: yesterdayAt(10, 24),
+      endTime: null,
+      taskStatus: 1,
+    },
+  ],
+  'PROC-622aa3e4-f6d3-11f1-8370-66ddbce6c94d': [
+    {
+      nodeType: 'startEvent',
+      nodeName: '发起申请',
+      assignee: '张伟',
+      startTime: '2026-12-01T10:24:00.000Z',
+      endTime: '2026-12-01T10:24:00.000Z',
+      taskStatus: 2,
+      remark: '申请采购服务器用于扩容',
+    },
+    {
+      nodeType: 'userTask',
+      bizTaskId: '9001',
+      nodeName: '部门经理审批',
+      assignee: 'lisi',
+      startTime: '2026-12-01T10:25:00.000Z',
+      endTime: null,
+      taskStatus: 1,
+    },
+  ],
+  'PROC-1c9b7e32-f6d4-11f1-8370-66ddbce6c94d': [
+    {
+      nodeType: 'startEvent',
+      nodeName: '发起申请',
+      assignee: '李静',
+      startTime: '2026-12-01T09:42:00.000Z',
+      endTime: '2026-12-01T09:42:00.000Z',
+      taskStatus: 2,
+    },
+    {
+      nodeType: 'userTask',
+      bizTaskId: '9002',
+      nodeName: '行政审核',
+      assignee: 'zhangsan',
+      startTime: '2026-12-01T09:45:00.000Z',
+      endTime: '2026-12-01T10:10:00.000Z',
+      taskStatus: 2,
+      approveResult: 'pass',
+      remark: '合同信息完整，同意用章',
+    },
+    {
+      nodeType: 'userTask',
+      bizTaskId: '9003',
+      nodeName: '法务确认',
+      assignee: 'zhangsan',
+      startTime: '2026-12-01T10:11:00.000Z',
       endTime: null,
       taskStatus: 1,
     },
@@ -311,6 +536,14 @@ const MOCK_START_FORM = JSON.stringify({
         type: 'array',
         title: '采购明细',
         'x-component': 'ArrayTable',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', title: '商品名称' },
+            qty: { type: 'number', title: '数量' },
+            amount: { type: 'number', title: '金额' },
+          },
+        },
       },
     },
   },
@@ -488,9 +721,24 @@ function mockProcessDetail(processInstanceId: string) {
         nodeId: 'start',
         assignee: task.start_by_name,
         formSchema: MOCK_START_FORM,
-        // applyUserId 是引擎顺手塞进变量的内部字段，不应该出现在「申请内容」里；
-        // 这条数据就是用来验证 withExtraVariables 的技术字段过滤
-        variables: { ...task.variables, applyUserId: 53 },
+        // 引擎顺手塞进变量的内部字段：applyUserId 是全局的，
+        // Activity_xxx_action / _yijian / _comment 是各审批节点写回的。
+        // 这些都不该出现在「申请内容」里（只渲染发起节点 schema 的字段）。
+        variables: {
+          ...task.variables,
+          title: task.flow_name,
+          apply_type: 'server',
+          days: 5,
+          remark: '大促前扩容，请尽快审批',
+          detail: [
+            { name: '应用服务器 8C32G', qty: 3, amount: 96000 },
+            { name: '负载均衡实例', qty: 1, amount: 32000 },
+          ],
+          applyUserId: 53,
+          Activity_19rm86j_action: 'pass1',
+          Activity_19rm86j_yijian: '111',
+          Activity_19rm86j_comment: '同意，情况属实。',
+        },
         approveResult: null,
         remark: null,
       },
@@ -633,6 +881,59 @@ export function devMockResponse(
         (!deptId || user.deptId === deptId),
     );
     return { list, page: 1, size: 50, total: list.length };
+  }
+
+  // ---- 发起流程 / 流程查询 ----
+  // 这几个路径都落在 /runtime/process 下，必须在下面的 :instanceId 分支之前拦掉
+  if (url === '/api/bpm-server/runtime/process/startable') {
+    const keyword = String(params?.name ?? '')
+      .trim()
+      .toLowerCase();
+    const category = String(params?.category ?? '').trim();
+    const list = MOCK_STARTABLE.filter(
+      (flow) =>
+        (!category || flow.category === category) &&
+        (!keyword || flow.name.toLowerCase().includes(keyword)),
+    );
+    return { list, page: 1, size: 50, total: list.length };
+  }
+
+  if (url === '/api/bpm-server/runtime/process/start') {
+    return { id: `PROC-mock-${Date.now().toString(36)}` };
+  }
+
+  if (url === '/api/bpm-server/runtime/process/instances') {
+    const status = String(params?.status ?? '').trim();
+    const no = String(params?.processInstanceId ?? '')
+      .trim()
+      .toLowerCase();
+    const starter = String(params?.startByName ?? '')
+      .trim()
+      .toLowerCase();
+    const list = MOCK_INSTANCES.filter(
+      (item) =>
+        (!status || item.status === status) &&
+        (!no || item.id.toLowerCase().includes(no)) &&
+        (!starter || item.startByName.toLowerCase().includes(starter)),
+    );
+    return { list, page: 1, size: 20, total: list.length };
+  }
+
+  if (url.endsWith('/start-form')) {
+    const flowKey = url.split('/').slice(-2)[0] ?? 'purchase';
+    const flow =
+      MOCK_STARTABLE.find((item) => item.flowKey === flowKey) ??
+      MOCK_STARTABLE[0];
+    return {
+      flowDefinitionId: flow.id,
+      flowVersionId: flow.deployedVersionId,
+      formId: 900 + flow.id,
+      formName: flow.name,
+      flowName: flow.name,
+      category: flow.category,
+      versionName: flow.deployedVersionName,
+      formSchema: MOCK_LAUNCH_FORM,
+    };
   }
 
   if (url.startsWith('/api/bpm-server/runtime/process/')) {

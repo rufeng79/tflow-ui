@@ -24,7 +24,9 @@ export type FormComponent =
   | 'checkbox'
   | 'date'
   | 'upload'
-  | 'switch';
+  | 'switch'
+  /** 对象数组（明细表）：items.properties 里的子字段逐行编辑 */
+  | 'array';
 
 export interface SchemaOption {
   label: string;
@@ -44,6 +46,8 @@ export interface SchemaField {
   options?: SchemaOption[];
   placeholder?: string;
   description?: string;
+  /** component === 'array' 时每个元素的字段定义（path 相对元素本身） */
+  itemFields?: SchemaField[];
 }
 
 type SchemaNode = {
@@ -279,6 +283,28 @@ export function flattenSchema(schema?: Record<string, unknown>): SchemaField[] {
       }
 
       const path = prefix ? `${prefix}.${key}` : key;
+
+      // 对象数组（明细表）：元素字段定义在 items.properties，照旧拍平成 itemFields，
+      // path 相对元素本身（填写时按 index 拼）
+      if (child.type === 'array') {
+        const itemSchema = child.items;
+        fields.push({
+          path,
+          key,
+          label: fieldLabel(key, child.title),
+          component: 'array',
+          type: 'array',
+          required: isRequiredNode(child, parentRequired, key),
+          itemFields: itemSchema?.properties
+            ? flattenSchema({
+                type: 'object',
+                properties: itemSchema.properties,
+              })
+            : [],
+        });
+        continue;
+      }
+
       if (hasChildren) {
         walk(child, path);
         continue;
@@ -304,90 +330,32 @@ export function hasSchemaFields(formSchema?: string | null): boolean {
   return fieldsOf(formSchema).length > 0;
 }
 
-/**
- * 技术性变量：引擎 / 审计字段，不是业务内容。
- *
- * 申请内容只应展示设计器里配的字段和业务变量。后端会顺手把 `applyUserId`
- * 这类内部字段写进变量，之前会被 withExtraVariables 当成业务字段追加到页面
- * 末尾（「applyUserId 53」就是这么露出来的）。
- */
-const TECHNICAL_KEYS = new Set([
-  'id',
-  'uid',
-  'uuid',
-  'applyuserid',
-  'applyusername',
-  'startuserid',
-  'startusername',
-  'startby',
-  'startbyname',
-  'starttime',
-  'createby',
-  'createbyname',
-  'createtime',
-  'updateby',
-  'updatebyname',
-  'updatetime',
-  'deleted',
-  'version',
-  'tenantid',
-  'processinstanceid',
-  'processdefinitionid',
-  'processname',
-  'flowkey',
-  'flowid',
-  'flowversionid',
-  'biztaskid',
-  'taskid',
-  'taskkey',
-  'nodeid',
-  'nodekey',
-  'approveresult',
-]);
-
-/** camelCase 结尾的 id：applyUserId / deptId / processInstanceId …（`valid` 这种不算） */
-const ID_SUFFIX = /[a-z0-9](Id|Ids|Uid|Uids)$/;
-
-export function isTechnicalKey(key: string): boolean {
-  return (
-    key.startsWith('_') ||
-    TECHNICAL_KEYS.has(key.toLowerCase()) ||
-    ID_SUFFIX.test(key)
-  );
-}
-
-/**
- * 补上 schema 里没有、但变量里有的字段。
- *
- * 发起节点的快照常常比本节点 schema 多（流程变量是累积的），
- * 这些值仍然要展示，标签按常见键名字典兜底；引擎字段直接跳过。
- */
-export function withExtraVariables(
-  fields: SchemaField[],
-  variables?: Record<string, unknown>,
-): SchemaField[] {
-  const known = new Set(fields.map((field) => field.path));
-  const extras: SchemaField[] = [];
-
-  Object.entries(variables ?? {}).forEach(([key, value]) => {
-    if (known.has(key) || isTechnicalKey(key)) return;
-    if (value === undefined || value === null || value === '') return;
-    extras.push({
-      path: key,
-      key,
-      label: fieldLabel(key),
-      component: 'text',
-      type: 'string',
-      required: false,
-    });
-  });
-
-  return extras.length ? [...fields, ...extras] : fields;
-}
-
 /** 必填字段路径 */
 export function requiredPathsOf(fields: SchemaField[]): string[] {
   return fields.filter((field) => field.required).map((field) => field.path);
+}
+
+/**
+ * 收集 Upload 字段里的附件 id。
+ *
+ * 这些文件和「添加附件」的来源不同（一个在 variables 里、一个是独立列表），
+ * 提交时要分开传：后端只把这一批绑到实例上，不进附件列表。
+ */
+export function collectUploadIds(
+  fields: SchemaField[],
+  values: Record<string, unknown>,
+): Array<string | number> | undefined {
+  const ids: Array<string | number> = [];
+  fields.forEach((field) => {
+    if (field.component !== 'upload') return;
+    fileListOf(getValueByPath(values, field.path)).forEach((file) => {
+      if (!file.fileId) return;
+      // 后端接口要 Long；非数字 id（极少数实现）原样透传
+      const num = Number(file.fileId);
+      ids.push(Number.isFinite(num) ? num : file.fileId);
+    });
+  });
+  return ids.length > 0 ? ids : undefined;
 }
 
 export function isEmptyValue(value: unknown): boolean {
@@ -487,7 +455,17 @@ export function formatFieldValue(field: SchemaField, value: unknown): string {
 }
 
 /** 附件值（Upload 字段）：兼容对象 / 数组 / JSON 字符串三种存法 */
-export function fileListOf(value: unknown): Array<{
+/**
+ * 附件值 → 文件清单。
+ *
+ * 兼容对象 / 数组 / JSON 字符串三种存法。
+ * `strict` 用于「靠值猜是不是附件」的场景（schema 里没说这是 upload 字段）：
+ * 业务明细行也常常有 name 字段，不加限制会把「应用服务器 8C32G」渲染成文件行。
+ */
+export function fileListOf(
+  value: unknown,
+  options?: { strict?: boolean },
+): Array<{
   key: string;
   name: string;
   fileId?: string;
@@ -521,6 +499,20 @@ export function fileListOf(value: unknown): Array<{
       rawId === undefined || rawId === null || rawId === ''
         ? undefined
         : String(rawId);
+
+    // 严格模式下要有 Upload 独有特征才认：没有 id 的老数据仍当文件，
+    // 但「只有 name + 数量金额」的业务明细必须排除掉
+    if (options?.strict) {
+      const hasUploadMark =
+        fileId !== undefined ||
+        typeof item.contentType === 'string' ||
+        typeof item.ext === 'string' ||
+        typeof item.uid === 'string' ||
+        typeof item.uid === 'number' ||
+        (typeof item.url === 'string' && item.url.includes('/files/'));
+      if (!hasUploadMark) return [];
+    }
+
     return [
       {
         key: fileId ?? `${name}-${index}`,

@@ -793,6 +793,32 @@
   color: var(--text-3);
 }
 
+/* 发起备注：不在表单 schema 里，单独一行，和只读字段同一排版 */
+.startRemark {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 11px;
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.startRemarkLabel {
+  flex: 0 0 auto;
+  width: 72px;
+  color: var(--text-3);
+}
+
+.startRemarkValue {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-1);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* 诊断弹层里的环境信息：等宽字体、可换行 */
 .debugText {
   margin: 0;

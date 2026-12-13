@@ -53,7 +53,6 @@ import {
   requiredPathsOf,
   type SchemaField,
   setValueByPath,
-  withExtraVariables,
 } from '@/utils/schema';
 import {
   clockTime,
@@ -541,11 +540,15 @@ export default function TaskDetailPage() {
   const startVariables = startForm
     ? parseVariables(startForm.variables)
     : (task?.variables ?? {});
-  /** 字段名走 schema 的 title，schema 里没有的变量追加在后面 */
-  const startFields = withExtraVariables(
-    fieldsOf(startForm?.formSchema),
-    startVariables,
-  );
+  /**
+   * 申请内容字段：**只取发起节点 schema 里定义的字段**，和 Web 端
+   * NodeFormHistory 一致。流程变量里还有大量引擎写入的 key
+   * （applyUserId、Activity_xxx_action / _yijian / _comment …），
+   * 按变量表补行会把这些内部字段泄漏到页面上。
+   */
+  const startFields = fieldsOf(startForm?.formSchema);
+  /** 发起备注：不在 schema 里，Web 端单独补一行 */
+  const startRemark = String(startVariables.remark ?? '').trim();
 
   /** 当前节点表单：优先用流程详情里的当前待办（字段更全），回退任务详情 */
   const currentNode = detail?.currentTask?.find(
@@ -961,12 +964,22 @@ export default function TaskDetailPage() {
                   {startFields.length === 0 ? (
                     <div className={styles.empty}>没有表单内容</div>
                   ) : (
-                    <MobileForm
-                      fields={readOnlyFields(startFields)}
-                      values={startVariables}
-                      readOnly
-                      onNotice={setNotice}
-                    />
+                    <>
+                      <MobileForm
+                        fields={readOnlyFields(startFields)}
+                        values={startVariables}
+                        readOnly
+                        onNotice={setNotice}
+                      />
+                      {startRemark && (
+                        <div className={styles.startRemark}>
+                          <span className={styles.startRemarkLabel}>备注</span>
+                          <span className={styles.startRemarkValue}>
+                            {startRemark}
+                          </span>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               </section>

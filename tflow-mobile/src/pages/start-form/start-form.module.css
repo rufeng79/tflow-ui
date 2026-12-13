@@ -1,0 +1,282 @@
+/**
+ * 发起流程 · 填单页
+ *
+ * 设计稿 start-form.html：导航栏（流程名 + 版本）、按卡片分组、底部固定提交。
+ * 这里的卡片由 schema 拆出来：普通字段一张、每个明细字段一张、备注与附件各一张。
+ */
+
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  background: var(--bg-page);
+}
+
+/* ---------- 导航栏 ---------- */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: env(safe-area-inset-top) 8px 0 var(--gutter);
+  height: calc(44px + env(safe-area-inset-top));
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--line);
+}
+
+.navButton {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--text-1);
+}
+
+.navMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+
+.navTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navSub {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* 和左侧返回键等宽，标题才真正居中 */
+.navSide {
+  flex: 0 0 auto;
+  width: 34px;
+}
+
+/* ---------- 内容 ---------- */
+
+.body {
+  padding: 12px var(--gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--gutter) 0;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.cardExtra {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.cardBody {
+  padding: 12px var(--gutter) 14px;
+}
+
+.tip {
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--info-bg);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--info);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 0;
+}
+
+.empty {
+  padding: 48px 0;
+}
+
+/* ---------- 备注 ---------- */
+
+.remark {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-1);
+  resize: vertical;
+}
+
+.remark:focus {
+  border-color: var(--brand-500);
+  outline: none;
+}
+
+.remark::placeholder {
+  color: var(--text-4);
+}
+
+/* ---------- 附件 ---------- */
+
+.files {
+  display: flex;
+  flex-direction: column;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.fileRow + .fileRow {
+  border-top: 1px solid var(--line);
+}
+
+.fileIcon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  background: var(--brand-50);
+  color: var(--brand-500);
+}
+
+.fileMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fileName {
+  font-size: 13px;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.fileRemove {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-4);
+}
+
+.fileRemove:active {
+  background: var(--bg-fill);
+  color: var(--danger);
+}
+
+.addFile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 38px;
+  margin-top: 10px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  font-size: 13px;
+  color: var(--brand-500);
+}
+
+.addFile:disabled {
+  color: var(--text-4);
+}
+
+.addFile:active:not(:disabled) {
+  background: var(--brand-50);
+}
+
+/* ---------- 底部提交 ---------- */
+
+.actionbar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: 480px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  background: rgb(255 255 255 / 96%);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.submit {
+  flex: 1 1 auto;
+  height: 46px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--brand-500);
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.submit:disabled {
+  opacity: 0.55;
+}
+
+.submit:active:not(:disabled) {
+  background: var(--brand-600);
+}

@@ -592,7 +592,14 @@ function numericOf(value: unknown): number | undefined {
  *
  * 列顺序按对象里 key 出现的顺序，最多 4 列；金额列右对齐并算合计。
  */
-export function buildArrayTable(value: unknown): ArrayTable | undefined {
+export function buildArrayTable(
+  value: unknown,
+  /**
+   * 列名映射：schema 里明细子字段的 title。
+   * 不传就只能拿键名当表头（name / qty / amount），业务上没法看。
+   */
+  labels?: Record<string, string>,
+): ArrayTable | undefined {
   if (!Array.isArray(value) || value.length === 0) return undefined;
   const objects = value.filter(isPlainObject);
   if (objects.length !== value.length) return undefined;
@@ -614,7 +621,12 @@ export function buildArrayTable(value: unknown): ArrayTable | undefined {
     );
     const numeric =
       amount || objects.every((item) => numericOf(item[key]) !== undefined);
-    return { key, label: key, align: numeric ? 'right' : 'left', amount };
+    return {
+      key,
+      label: labels?.[key] ?? key,
+      align: numeric ? 'right' : 'left',
+      amount,
+    };
   });
 
   const rows = objects.map((item) =>
