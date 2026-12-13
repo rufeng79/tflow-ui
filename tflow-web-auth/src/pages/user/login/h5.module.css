@@ -1,9 +1,16 @@
 .wrap {
   min-height: 100vh;
-  background: var(--bg-card);
+  background: #fff;
   display: flex;
   flex-direction: column;
   position: relative;
+  --gutter: 16px;
+  --line: #eee;
+  --text-2: #4a5568;
+  --text-3: #8a99ab;
+  --text-4: #b0bccb;
+  --bg-page: #f5f7fa;
+  --r-md: 8px;
 }
 
 .brand {
@@ -51,7 +58,6 @@
   padding-right: 0;
 }
 
-/* Form 的 footer 默认左右各 12px，这里对齐到统一的 16 */
 .form :global(.adm-form-footer) {
   padding: 0;
 }
@@ -67,6 +73,53 @@
   font-size: 12px;
   line-height: 1.7;
   color: var(--text-3);
+}
+
+/* 受控错误提示：替代命令式 Toast.show（React 19 下不兼容） */
+.error {
+  margin: 16px var(--gutter) 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: #fff2f0;
+  color: #cf3b2e;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.mfaCard .error {
+  margin: 0 0 16px;
+}
+
+.mfaCard {
+  margin: 28px var(--gutter) 0;
+}
+
+.mfaHint {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-3);
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+
+.secret {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--bg-page);
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  user-select: all;
+}
+
+.codeInput {
+  margin-bottom: 20px;
+}
+
+.mfaBack {
+  margin-top: 12px;
 }
 
 .footer {

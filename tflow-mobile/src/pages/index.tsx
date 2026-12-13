@@ -1,10 +1,18 @@
 import { history } from '@@/exports';
 import { useEffect } from 'react';
 import { isLoggedIn } from '@/services/auth';
+import { redirectToLogin } from '@/services/request';
 
 export default function IndexPage() {
   useEffect(() => {
-    history.replace(isLoggedIn() ? '/todo' : '/login');
+    (async () => {
+      const loggedIn = await isLoggedIn();
+      if (loggedIn) {
+        history.replace('/todo');
+      } else {
+        redirectToLogin();
+      }
+    })();
   }, []);
 
   return null;

@@ -1,16 +1,20 @@
 import { history } from '@@/exports';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Dialog, List, NavBar } from 'antd-mobile';
+import { useState } from 'react';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { getCurrentUser, logout } from '@/services/auth';
+import { redirectToLogin } from '@/services/request';
 import styles from './mine.module.css';
 
 export default function MinePage() {
   const ready = useAuthGuard();
+  const [logoutVisible, setLogoutVisible] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: getCurrentUser,
+    queryFn: () => getCurrentUser(),
     enabled: ready,
   });
 
@@ -19,16 +23,15 @@ export default function MinePage() {
   const initial =
     user?.displayName?.slice(0, 1) || user?.username?.slice(0, 1) || 'T';
 
-  const handleLogout = async () => {
-    const confirmed = await Dialog.confirm({
-      content: '确定要退出登录吗？',
-      confirmText: '退出',
-      cancelText: '取消',
-    });
-    if (!confirmed) return;
-
-    logout();
-    history.replace('/login');
+  const handleConfirmLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      redirectToLogin();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -64,7 +67,7 @@ export default function MinePage() {
             color="danger"
             fill="outline"
             size="large"
-            onClick={handleLogout}
+            onClick={() => setLogoutVisible(true)}
           >
             退出登录
           </Button>
@@ -72,6 +75,25 @@ export default function MinePage() {
 
         <div className={styles.version}>TFlow 移动端 · v0.1.0</div>
       </div>
+
+      <Dialog
+        visible={logoutVisible}
+        content="确定要退出登录吗？"
+        closeOnAction
+        onClose={() => setLogoutVisible(false)}
+        actions={[
+          [
+            { key: 'cancel', text: '取消' },
+            {
+              key: 'confirm',
+              text: '退出',
+              bold: true,
+              danger: true,
+              onClick: handleConfirmLogout,
+            },
+          ],
+        ]}
+      />
     </div>
   );
 }

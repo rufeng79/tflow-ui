@@ -79,11 +79,3 @@ export interface CurrentUser {
   phone?: string | null;
   tenantId?: string | number;
 }
-
-/** 移动端登录响应 —— 对应后端待实现的 POST /api/auth-server/mobile/login */
-export interface MobileLoginResult {
-  access_token: string;
-  refresh_token: string;
-  expires_in: number;
-  token_type: string;
-}

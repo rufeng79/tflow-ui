@@ -2,25 +2,18 @@
  * 开发期 UI 预览
  *
  * 后端还没起来、或者只想调页面样式时，访问 `/?preview#/todo` 即可：
- * 预置一个占位 token、跳过登录守卫、接口返回固定假数据。
+ * 跳过登录守卫，接口返回固定假数据。
  *
  * 生产构建里 `process.env.NODE_ENV !== 'development'` 会直接短路，
  * 下面的 mock 常量也会被 tree-shake 掉，不会进包。
  */
 
-const PREVIEW_TOKEN = 'dev-preview-token';
 const PREVIEW_FLAG = 'preview';
 
 export function isDevPreview(): boolean {
   if (process.env.NODE_ENV !== 'development') return false;
   if (typeof window === 'undefined') return false;
   return new URLSearchParams(window.location.search).has(PREVIEW_FLAG);
-}
-
-export function ensurePreviewToken(): void {
-  if (isDevPreview() && !localStorage.getItem('tflow_access_token')) {
-    localStorage.setItem('tflow_access_token', PREVIEW_TOKEN);
-  }
 }
 
 const mockTasks = [
